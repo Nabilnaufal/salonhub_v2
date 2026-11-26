@@ -316,11 +316,29 @@ class CatalogService extends GetxService {
     return (row as Map).cast<String, dynamic>();
   }
 
-  Future<void> markBookingPaid(String bookingId, {String? method}) async {
-    await _client
+  /// Buat halaman pembayaran Doku untuk booking ini (butuh login).
+  Future<String> createDokuPayment(
+    String bookingId, {
+    required String method,
+  }) async {
+    final response = await _client.functions.invoke(
+      'doku-checkout',
+      body: {'booking_id': bookingId, 'method': method},
+    );
+    final url = (response.data as Map?)?['payment_url'];
+    if (response.status != 200 || url is! String || url.isEmpty) {
+      throw StateError('Pembayaran belum bisa dibuat');
+    }
+    return url;
+  }
+
+  Future<bool> isBookingPaid(String bookingId) async {
+    final row = await _client
         .from('bookings')
-        .update({'is_paid': true, 'payment_method': ?method})
-        .eq('id', bookingId);
+        .select('is_paid')
+        .eq('id', bookingId)
+        .single();
+    return row['is_paid'] == true;
   }
 
   Future<void> cancelBooking(String bookingId) async {

@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:get/get.dart';
 import 'package:salonhub_v2/app/routes/app_pages.dart';
 import 'package:salonhub_v2/app/services/catalog_service.dart';
+import 'package:salonhub_v2/app/services/external_actions.dart';
 import 'package:salonhub_v2/app/widgets/app_snackbar.dart';
 
 class PaymentController extends GetxController {
@@ -16,7 +19,11 @@ class PaymentController extends GetxController {
   int serviceFeePrice = 25000;
   String bookingCode = '';
   String shopName = '';
+
   final isBusy = false.obs;
+  final paymentUrl = ''.obs;
+
+  Timer? _poll;
 
   @override
   void onInit() {
@@ -24,22 +31,75 @@ class PaymentController extends GetxController {
     super.onInit();
   }
 
-  bool get isQris => methodName.toUpperCase() == 'QRIS';
-
-  String get paymentCode {
-    switch (methodName.toUpperCase()) {
-      case 'BCA':
-        return '3901 1234 5678 9012';
-      case 'MANDIRI':
-        return '8808 1234 5678 9012';
-      case 'BRI':
-        return '2621 1234 5678 9012';
-      case 'BNI':
-        return '9881 1234 5678 9012';
-      default:
-        return 'QRIS-2026-0001';
+  /// Buat invoice Doku lalu buka halaman pembayarannya di browser.
+  Future<void> startPayment() async {
+    if (isBusy.value) return;
+    isBusy.value = true;
+    try {
+      final url = paymentUrl.value.isNotEmpty
+          ? paymentUrl.value
+          : await catalog.createDokuPayment(bookingId, method: methodName);
+      paymentUrl.value = url;
+      await openExternalUrl(url);
+      _startPolling();
+    } catch (_) {
+      showAppSnack(
+        'Pembayaran gagal',
+        'Halaman pembayaran belum bisa dibuka. Coba lagi.',
+        type: AppSnackType.error,
+      );
+    } finally {
+      isBusy.value = false;
     }
   }
+
+  /// Cek status ke Supabase; lunas hanya kalau webhook Doku sudah masuk.
+  Future<void> checkStatus({bool silent = false}) async {
+    if (bookingId.isEmpty) return;
+
+    bool paid;
+    try {
+      paid = await catalog.isBookingPaid(bookingId);
+    } catch (_) {
+      if (!silent) {
+        showAppSnack(
+          'Gagal memeriksa',
+          'Status pembayaran belum bisa dicek. Coba lagi.',
+          type: AppSnackType.error,
+        );
+      }
+      return;
+    }
+
+    if (paid) {
+      _poll?.cancel();
+      Get.offNamed(Routes.INVOICE, arguments: _invoiceArguments());
+    } else if (!silent) {
+      showAppSnack(
+        'Belum diterima',
+        'Pembayaran belum masuk. Selesaikan dulu di halaman pembayaran.',
+        type: AppSnackType.info,
+      );
+    }
+  }
+
+  void _startPolling() {
+    _poll?.cancel();
+    _poll = Timer.periodic(
+      const Duration(seconds: 5),
+      (_) => checkStatus(silent: true),
+    );
+  }
+
+  Map<String, Object?> _invoiceArguments() => {
+    'appointmentDateLabel': appointmentDateLabel,
+    'bookingCode': bookingCode,
+    'paymentMethodName': methodName,
+    'serviceName': serviceName,
+    'servicePrice': servicePrice,
+    'serviceFeePrice': serviceFeePrice,
+    'totalPrice': totalPrice,
+  };
 
   String formatRupiah(int amount) {
     final digits = amount.toString();
@@ -53,39 +113,6 @@ class PaymentController extends GetxController {
     }
 
     return 'Rp$formatted';
-  }
-
-  Future<void> markAsPaid() async {
-    if (isBusy.value) return;
-    isBusy.value = true;
-    update();
-
-    try {
-      if (bookingId.isNotEmpty) {
-        await catalog.markBookingPaid(bookingId, method: methodName);
-      }
-      Get.toNamed(
-        Routes.INVOICE,
-        arguments: {
-          'appointmentDateLabel': appointmentDateLabel,
-          'bookingCode': bookingCode,
-          'paymentMethodName': methodName,
-          'serviceName': serviceName,
-          'servicePrice': servicePrice,
-          'serviceFeePrice': serviceFeePrice,
-          'totalPrice': totalPrice,
-        },
-      );
-    } catch (_) {
-      showAppSnack(
-        'Pembayaran gagal',
-        'Status pembayaran belum tersimpan. Coba lagi.',
-
-        type: AppSnackType.error,
-      );
-    } finally {
-      isBusy.value = false;
-    }
   }
 
   void _readPaymentArguments() {
@@ -121,5 +148,11 @@ class PaymentController extends GetxController {
 
     final feePrice = arguments['serviceFeePrice'];
     if (feePrice is int) serviceFeePrice = feePrice;
+  }
+
+  @override
+  void onClose() {
+    _poll?.cancel();
+    super.onClose();
   }
 }

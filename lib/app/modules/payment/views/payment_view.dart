@@ -35,16 +35,15 @@ class PaymentView extends GetView<PaymentController> {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'Selesaikan pembayaran untuk mengonfirmasi janji temu.',
+                      'Selesaikan pembayaran di halaman Doku. Status pesanan '
+                      'diperbarui otomatis setelah pembayaran diterima.',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.body3.copyWith(
                         color: AppColors.blueGray500,
                       ),
                     ),
                     const SizedBox(height: 20),
-                    controller.isQris
-                        ? _buildQrisPayment()
-                        : _buildBankPayment(),
+                    _buildPaymentCard(),
                     const SizedBox(height: 18),
                     _buildTotalCard(),
                     const SizedBox(height: 20),
@@ -110,45 +109,7 @@ class PaymentView extends GetView<PaymentController> {
     );
   }
 
-  Widget _buildQrisPayment() {
-    return _paymentCard(
-      children: [
-        SvgPicture.asset(
-          controller.methodImage,
-          width: 96,
-          height: 32,
-          fit: BoxFit.contain,
-        ),
-        const SizedBox(height: 14),
-        Text(
-          'Scan QRIS untuk membayar',
-          style: AppTextStyles.headline5.copyWith(color: AppColors.blueGray900),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.blueGray200),
-          ),
-          child: SvgPicture.asset(
-            'lib/assets/icons/qris_payment_code.svg',
-            width: 190,
-            height: 190,
-          ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Buka aplikasi pembayaran dan arahkan kamera ke kode QR.',
-          textAlign: TextAlign.center,
-          style: AppTextStyles.caption1.copyWith(color: AppColors.blueGray500),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildBankPayment() {
+  Widget _buildPaymentCard() {
     return _paymentCard(
       children: [
         Container(
@@ -162,32 +123,43 @@ class PaymentView extends GetView<PaymentController> {
         ),
         const SizedBox(height: 14),
         Text(
-          'Kode pembayaran',
+          'Pembayaran lewat ${controller.methodName}',
           style: AppTextStyles.headline5.copyWith(color: AppColors.blueGray900),
         ),
         const SizedBox(height: 8),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-          decoration: BoxDecoration(
-            color: AppColors.blueGray50,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.blueGray200),
-          ),
-          child: Text(
-            controller.paymentCode,
-            textAlign: TextAlign.center,
-            style: AppTextStyles.headline3.copyWith(
-              color: AppColors.primary900,
-              letterSpacing: 1,
-            ),
-          ),
-        ),
-        const SizedBox(height: 9),
         Text(
-          'Gunakan kode ini saat melakukan transfer melalui ${controller.methodName}.',
+          'Kamu akan diarahkan ke halaman pembayaran Doku yang aman untuk '
+          'menyelesaikan transaksi.',
           textAlign: TextAlign.center,
           style: AppTextStyles.caption1.copyWith(color: AppColors.blueGray500),
+        ),
+        const SizedBox(height: 14),
+        Obx(
+          () => SizedBox(
+            width: double.infinity,
+            height: 44,
+            child: OutlinedButton(
+              onPressed: controller.isBusy.value
+                  ? null
+                  : controller.startPayment,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primary900,
+                side: const BorderSide(color: AppColors.primary900),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: Text(
+                controller.paymentUrl.value.isEmpty
+                    ? 'Buka halaman pembayaran'
+                    : 'Buka lagi halaman pembayaran',
+                style: AppTextStyles.caption1.copyWith(
+                  color: AppColors.primary900,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -244,7 +216,15 @@ class PaymentView extends GetView<PaymentController> {
         child: IgnorePointer(
           ignoring: controller.isBusy.value,
           child: FilledButton(
-            onPressed: controller.markAsPaid,
+            onPressed: controller.isBusy.value
+                ? null
+                : () {
+                    if (controller.paymentUrl.value.isEmpty) {
+                      controller.startPayment();
+                    } else {
+                      controller.checkStatus();
+                    }
+                  },
             style: FilledButton.styleFrom(
               backgroundColor: AppColors.primary900,
               foregroundColor: AppColors.white,
@@ -255,7 +235,9 @@ class PaymentView extends GetView<PaymentController> {
             child: controller.isBusy.value
                 ? const AppButtonSpinner()
                 : Text(
-                    'Sudah bayar',
+                    controller.paymentUrl.value.isEmpty
+                        ? 'Lanjut ke pembayaran'
+                        : 'Cek status pembayaran',
                     style: AppTextStyles.headline5.copyWith(
                       color: AppColors.white,
                     ),
