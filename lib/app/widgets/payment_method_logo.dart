@@ -1,19 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salonhub_v2/app/constant/theme.dart';
 
-/// Logo metode pembayaran: badge warna untuk brand e-wallet, SVG untuk lainnya.
+/// Badge warna metode pembayaran (ShopeePay, DANA, COD).
 class PaymentMethodLogo extends StatelessWidget {
   const PaymentMethodLogo({
     super.key,
     required this.name,
-    this.image,
     this.width = 58,
     this.height = 36,
   });
 
   final String name;
-  final String? image;
   final double width;
   final double height;
 
@@ -26,11 +23,7 @@ class PaymentMethodLogo extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final brand = _brands[name.toUpperCase()];
-    if (brand == null) {
-      return image == null
-          ? const SizedBox.shrink()
-          : SvgPicture.asset(image!, fit: BoxFit.contain);
-    }
+    if (brand == null) return SizedBox(width: width, height: height);
 
     final (color, label) = brand;
     return Container(

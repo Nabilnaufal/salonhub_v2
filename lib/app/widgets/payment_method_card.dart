@@ -8,14 +8,12 @@ class PaymentMethodCard extends StatelessWidget {
     super.key,
     required this.name,
     required this.description,
-    this.image,
     required this.selected,
     required this.onTap,
   });
 
   final String name;
   final String description;
-  final String? image;
   final bool selected;
   final VoidCallback onTap;
 
@@ -39,21 +37,7 @@ class PaymentMethodCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              Container(
-                width: 58,
-                height: 36,
-                padding: const EdgeInsets.all(3),
-                decoration: BoxDecoration(
-                  color: AppColors.blueGray50,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: PaymentMethodLogo(
-                  name: name,
-                  image: image,
-                  width: 52,
-                  height: 30,
-                ),
-              ),
+              PaymentMethodLogo(name: name),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
