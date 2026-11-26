@@ -41,7 +41,8 @@ class PaymentController extends GetxController {
       paymentUrl.value = url;
       await openExternalUrl(url);
       _startPolling();
-    } catch (_) {
+    } catch (error) {
+      Get.log('doku checkout gagal: $error');
       showAppSnack(
         'Pembayaran gagal',
         'Halaman pembayaran belum bisa dibuka. Coba lagi.',
