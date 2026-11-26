@@ -1,18 +1,21 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:salonhub_v2/app/models/barber.dart';
 import 'package:salonhub_v2/app/providers/routing_provider.dart';
 import 'package:salonhub_v2/app/routes/app_pages.dart';
 import 'package:salonhub_v2/app/services/catalog_service.dart';
+import 'package:salonhub_v2/app/services/user_location.dart';
 
 class FindBarberController extends GetxController {
   FindBarberController({required this.routingProvider});
 
   final catalog = Get.find<CatalogService>();
   final RoutingProvider routingProvider;
+  final mapController = MapController();
   final locationSearchController = TextEditingController();
   final selectedMarker = (-1).obs;
   final isSearching = false.obs;
@@ -23,7 +26,16 @@ class FindBarberController extends GetxController {
   final isRouting = false.obs;
   final sheetController = DraggableScrollableController();
 
-  final currentLocation = const LatLng(-7.7508, 110.3794);
+  // Titik awal sebelum GPS memberi posisi asli.
+  final currentLocation = const LatLng(-7.7508, 110.3794).obs;
+  final hasUserLocation = false.obs;
+  bool _mapReady = false;
+
+  /// Dipanggil peta setelah siap; fokuskan ke GPS bila sudah tersedia.
+  void onMapReady() {
+    _mapReady = true;
+    if (hasUserLocation.value) mapController.move(currentLocation.value, 14.5);
+  }
 
   final markerPositions = <LatLng>[].obs;
   final mapBarbers = <Barber>[].obs;
@@ -58,6 +70,13 @@ class FindBarberController extends GetxController {
     markerPositions.assignAll(
       mapBarbers.map((barber) => LatLng(barber.latitude!, barber.longitude!)),
     );
+
+    // Fokus ke posisi pengguna; rute dihitung dari titik ini.
+    final location = await currentUserLocation();
+    if (location == null) return;
+    currentLocation.value = location;
+    hasUserLocation.value = true;
+    if (_mapReady) mapController.move(location, 14.5);
   }
 
   List<({String name, String address})> get filteredRecentSearches {
@@ -88,15 +107,15 @@ class FindBarberController extends GetxController {
     isRouting.value = true;
 
     try {
-      final points = await routingProvider.getDrivingRoute(
-        origin: currentLocation,
+      final route = await routingProvider.getDrivingRoute(
+        origin: currentLocation.value,
         destination: destination,
       );
 
       if (selectedMarker.value != index) {
         return;
       }
-      routePoints.assignAll(points);
+      routePoints.assignAll(route.points);
     } catch (_) {
       // Jika layanan routing sedang tidak tersedia, jangan menggambar
       // garis lurus palsu. Rute akan dicoba lagi saat marker dipilih ulang.
@@ -158,6 +177,7 @@ class FindBarberController extends GetxController {
   @override
   void onClose() {
     _toastTimer?.cancel();
+    mapController.dispose();
     locationSearchController.dispose();
     sheetController.dispose();
     super.onClose();

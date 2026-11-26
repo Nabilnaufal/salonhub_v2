@@ -88,7 +88,7 @@ class HomeView extends GetView<HomeController> {
                   onSeeAll: () => Get.toNamed(Routes.FIND_BARBER),
                 ),
                 const SizedBox(height: 10),
-                const HomeMapCard(),
+                HomeMapCard(barbers: controller.recommendedBarbers),
               ],
             ),
           ),

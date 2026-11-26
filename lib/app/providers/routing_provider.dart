@@ -1,6 +1,9 @@
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 
+/// Ringkasan rute OSRM: titik-titik jalan plus jarak dan durasi.
+typedef DrivingRoute = ({List<LatLng> points, double meters, int seconds});
+
 class RoutingProvider extends GetConnect {
   @override
   void onInit() {
@@ -10,7 +13,7 @@ class RoutingProvider extends GetConnect {
     super.onInit();
   }
 
-  Future<List<LatLng>> getDrivingRoute({
+  Future<DrivingRoute> getDrivingRoute({
     required LatLng origin,
     required LatLng destination,
   }) async {
@@ -32,18 +35,24 @@ class RoutingProvider extends GetConnect {
     }
 
     final routes = payload['routes'] as List<dynamic>?;
-    final geometry = routes?.isNotEmpty == true
-        ? routes!.first['geometry'] as Map<String, dynamic>?
-        : null;
+    final route = routes?.isNotEmpty == true ? routes!.first : null;
+    final geometry = route?['geometry'] as Map<String, dynamic>?;
     final coordinates = geometry?['coordinates'] as List<dynamic>?;
 
     if (coordinates == null || coordinates.isEmpty) {
       throw Exception('Geometry rute kosong.');
     }
 
-    return coordinates.map((coordinate) {
-      final point = coordinate as List<dynamic>;
-      return LatLng((point[1] as num).toDouble(), (point[0] as num).toDouble());
-    }).toList();
+    return (
+      points: coordinates.map((coordinate) {
+        final point = coordinate as List<dynamic>;
+        return LatLng(
+          (point[1] as num).toDouble(),
+          (point[0] as num).toDouble(),
+        );
+      }).toList(),
+      meters: (route?['distance'] as num?)?.toDouble() ?? 0,
+      seconds: ((route?['duration'] as num?) ?? 0).round(),
+    );
   }
 }

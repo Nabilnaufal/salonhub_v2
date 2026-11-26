@@ -4,21 +4,45 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:salonhub_v2/app/constant/theme.dart';
+import 'package:salonhub_v2/app/models/barber.dart';
 import 'package:salonhub_v2/app/routes/app_pages.dart';
+import 'package:salonhub_v2/app/services/user_location.dart';
+import 'package:salonhub_v2/app/widgets/current_location_marker.dart';
 
-class HomeMapCard extends StatelessWidget {
-  const HomeMapCard({super.key});
+class HomeMapCard extends StatefulWidget {
+  const HomeMapCard({super.key, this.barbers = const []});
+
+  final List<Barber> barbers;
+
+  @override
+  State<HomeMapCard> createState() => _HomeMapCardState();
+}
+
+class _HomeMapCardState extends State<HomeMapCard> {
+  // Titik tengah awal dipakai sebelum izin lokasi diberikan.
+  static const _fallback = LatLng(-7.7505, 110.3797);
+
+  final _mapController = MapController();
+  LatLng? _userLocation;
+
+  Future<void> _focusOnUser() async {
+    final location = await currentUserLocation();
+    if (!mounted || location == null) return;
+    setState(() => _userLocation = location);
+    _mapController.move(location, 14.5);
+  }
+
+  @override
+  void dispose() {
+    _mapController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    const currentLocation = LatLng(-7.7508, 110.3794);
-    const barberLocations = [
-      LatLng(-7.7489, 110.3778),
-      LatLng(-7.7448, 110.3819),
-      LatLng(-7.7532, 110.3848),
-      LatLng(-7.7583, 110.3782),
-      LatLng(-7.7502, 110.3705),
-    ];
+    final shops = widget.barbers
+        .where((barber) => barber.latitude != null && barber.longitude != null)
+        .toList();
 
     return Container(
       height: 155,
@@ -30,10 +54,12 @@ class HomeMapCard extends StatelessWidget {
       child: Stack(
         children: [
           FlutterMap(
-            options: const MapOptions(
-              initialCenter: LatLng(-7.7505, 110.3797),
+            mapController: _mapController,
+            options: MapOptions(
+              initialCenter: _fallback,
               initialZoom: 14.2,
-              interactionOptions: InteractionOptions(
+              onMapReady: _focusOnUser,
+              interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.all,
               ),
             ),
@@ -44,23 +70,27 @@ class HomeMapCard extends StatelessWidget {
               ),
               MarkerLayer(
                 markers: [
-                  ...barberLocations.map(
-                    (point) => Marker(
-                      point: point,
+                  ...shops.map(
+                    (barber) => Marker(
+                      point: LatLng(barber.latitude!, barber.longitude!),
                       width: 36,
                       height: 36,
                       child: GestureDetector(
-                        onTap: () => Get.toNamed(Routes.BARBER_DETAIL),
+                        onTap: () => Get.toNamed(
+                          Routes.BARBER_DETAIL,
+                          arguments: barber,
+                        ),
                         child: const _MapMarker(),
                       ),
                     ),
                   ),
-                  Marker(
-                    point: currentLocation,
-                    width: 22,
-                    height: 22,
-                    child: const _CurrentLocationMarker(),
-                  ),
+                  if (_userLocation != null)
+                    Marker(
+                      point: _userLocation!,
+                      width: 22,
+                      height: 22,
+                      child: const CurrentLocationMarker(),
+                    ),
                 ],
               ),
               RichAttributionWidget(
@@ -139,21 +169,6 @@ class _MapMarker extends StatelessWidget {
         'lib/assets/icons/Shop.svg',
         width: 21,
         height: 21,
-      ),
-    );
-  }
-}
-
-class _CurrentLocationMarker extends StatelessWidget {
-  const _CurrentLocationMarker();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.blue500,
-        shape: BoxShape.circle,
-        border: Border.all(color: AppColors.white, width: 2),
       ),
     );
   }

@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:salonhub_v2/app/models/barber.dart';
 import 'package:salonhub_v2/app/routes/app_pages.dart';
 import 'package:salonhub_v2/app/services/catalog_service.dart';
-import 'package:salonhub_v2/app/services/external_actions.dart';
 import 'package:salonhub_v2/app/widgets/app_snackbar.dart';
+import 'package:salonhub_v2/app/widgets/route_preview_page.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum BookingStatus { booked, waiting, onProcess, finished }
@@ -331,7 +332,7 @@ class OrdersController extends GetxController {
     }
   }
 
-  Future<void> openMaps() async {
+  Future<void> openMaps(BuildContext context) async {
     final coordinates = await catalog.shopCoordinates(currentOrder.shopId);
     if (coordinates == null) {
       showAppSnack(
@@ -341,15 +342,12 @@ class OrdersController extends GetxController {
       );
       return;
     }
-    try {
-      await openMapLocation(coordinates.$1, coordinates.$2);
-    } catch (_) {
-      showAppSnack(
-        'Peta',
-        'Tidak bisa membuka aplikasi peta.',
-        type: AppSnackType.error,
-      );
-    }
+    if (!context.mounted) return;
+    await showRoutePreview(
+      context,
+      destination: LatLng(coordinates.$1, coordinates.$2),
+      label: currentOrder.shopName,
+    );
   }
 
   void openChat() {

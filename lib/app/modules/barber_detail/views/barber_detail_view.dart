@@ -33,7 +33,7 @@ class BarberDetailView extends GetView<BarberDetailController> {
                 () => controller.ready.value
                     ? SingleChildScrollView(
                         padding: const EdgeInsets.only(bottom: 24),
-                        child: _buildContent(),
+                        child: _buildContent(context),
                       )
                     : const Center(child: CircularProgressIndicator()),
               ),
@@ -69,13 +69,13 @@ class BarberDetailView extends GetView<BarberDetailController> {
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
-          child: _buildShopSummary(),
+          child: _buildShopSummary(context),
         ),
         const SizedBox(height: 18),
         _buildTabs(),
@@ -87,7 +87,7 @@ class BarberDetailView extends GetView<BarberDetailController> {
     );
   }
 
-  Widget _buildShopSummary() {
+  Widget _buildShopSummary(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -107,8 +107,8 @@ class BarberDetailView extends GetView<BarberDetailController> {
           children: [
             BarberDetailQuickAction(
               icon: 'logos_google-maps.svg',
-              label: 'Maps',
-              onTap: controller.openMaps,
+              label: 'Rute',
+              onTap: () => controller.openMaps(context),
             ),
             BarberDetailQuickAction(
               icon: 'Chat Round Unread purple.svg',

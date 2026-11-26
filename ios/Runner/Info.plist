@@ -7,9 +7,11 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Salonhub V2</string>
+	<string>SalonHub</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>SalonHub membutuhkan akses foto untuk mengunggah avatar, foto toko, layanan, dan barber.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>SalonHub memakai lokasi kamu untuk menampilkan barbershop terdekat dan menggambar rute ke gerai.</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>

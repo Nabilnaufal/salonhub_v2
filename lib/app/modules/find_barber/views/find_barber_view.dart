@@ -71,10 +71,14 @@ class FindBarberView extends GetView<FindBarberController> {
     return Stack(
       children: [
         FlutterMap(
-          options: const MapOptions(
+          mapController: controller.mapController,
+          options: MapOptions(
             initialCenter: _mapCenter,
             initialZoom: 14.2,
-            interactionOptions: InteractionOptions(flags: InteractiveFlag.all),
+            onMapReady: controller.onMapReady,
+            interactionOptions: const InteractionOptions(
+              flags: InteractiveFlag.all,
+            ),
           ),
           children: [
             TileLayer(
@@ -123,7 +127,7 @@ class FindBarberView extends GetView<FindBarberController> {
                     ),
                   ),
                   Marker(
-                    point: controller.currentLocation,
+                    point: controller.currentLocation.value,
                     width: 26,
                     height: 26,
                     child: const CurrentLocationMarker(),

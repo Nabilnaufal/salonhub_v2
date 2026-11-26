@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:salonhub_v2/app/models/barber.dart';
 import 'package:salonhub_v2/app/models/mitra.dart' show formatRupiah;
 import 'package:salonhub_v2/app/routes/app_pages.dart';
 import 'package:salonhub_v2/app/services/catalog_service.dart';
 import 'package:salonhub_v2/app/services/external_actions.dart';
 import 'package:salonhub_v2/app/widgets/app_snackbar.dart';
+import 'package:salonhub_v2/app/widgets/route_preview_page.dart';
 
 class ServiceBooking {
   const ServiceBooking({
@@ -248,7 +250,7 @@ class BarberDetailController extends GetxController {
     );
   }
 
-  void openMaps() {
+  void openMaps(BuildContext context) {
     final value = barber;
     if (value?.latitude == null || value?.longitude == null) {
       showAppSnack(
@@ -258,7 +260,11 @@ class BarberDetailController extends GetxController {
       );
       return;
     }
-    openMapLocation(value!.latitude!, value.longitude!, shopName);
+    showRoutePreview(
+      context,
+      destination: LatLng(value!.latitude!, value.longitude!),
+      label: shopName,
+    );
   }
 
   void shareShop() {

@@ -34,7 +34,7 @@ class OrdersView extends GetView<OrdersController> {
                 child: Obx(
                   () => SingleChildScrollView(
                     padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
-                    child: _buildContent(),
+                    child: _buildContent(context),
                   ),
                 ),
               ),
@@ -78,7 +78,7 @@ class OrdersView extends GetView<OrdersController> {
     );
   }
 
-  Widget _buildContent() {
+  Widget _buildContent(BuildContext context) {
     if (controller.isHistory) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -119,7 +119,7 @@ class OrdersView extends GetView<OrdersController> {
           _buildFinishedState(order),
         ] else ...[
           const SizedBox(height: 24),
-          _buildBookingCard(order),
+          _buildBookingCard(context, order),
           if ((order.status == BookingStatus.waiting ||
                   order.status == BookingStatus.onProcess) &&
               order.timeEstimation != null) ...[
@@ -399,7 +399,7 @@ class OrdersView extends GetView<OrdersController> {
     );
   }
 
-  Widget _buildBookingCard(BookingOrder order) {
+  Widget _buildBookingCard(BuildContext context, BookingOrder order) {
     final showCancel =
         !controller.isHistory && !controller.isBookingCancelled.value;
 
@@ -453,8 +453,8 @@ class OrdersView extends GetView<OrdersController> {
             children: [
               _bookingAction(
                 icon: 'logos_google-maps.svg',
-                label: 'Peta',
-                onTap: controller.openMaps,
+                label: 'Rute',
+                onTap: () => controller.openMaps(context),
               ),
               const SizedBox(width: 20),
               _bookingAction(
