@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salonhub_v2/app/constant/theme.dart';
 
-/// Badge warna metode pembayaran (ShopeePay, DANA, COD).
+/// Logo metode pembayaran: SVG resmi untuk ShopeePay/DANA, badge untuk COD.
 class PaymentMethodLogo extends StatelessWidget {
   const PaymentMethodLogo({
     super.key,
@@ -14,34 +15,37 @@ class PaymentMethodLogo extends StatelessWidget {
   final double width;
   final double height;
 
-  static const _brands = <String, (Color, String)>{
-    'SHOPEEPAY': (Color(0xFFEE4D2D), 'SPay'),
-    'DANA': (Color(0xFF118EEA), 'DANA'),
-    'COD': (Color(0xFF15803D), 'COD'),
+  static const _logos = <String, String>{
+    'SHOPEEPAY': 'lib/assets/icons/ShopeePay Logo - Colored - zonalogo.com.svg',
+    'DANA': 'lib/assets/icons/Dana Logo - Colored - zonalogo.com.svg',
   };
 
   @override
   Widget build(BuildContext context) {
-    final brand = _brands[name.toUpperCase()];
-    if (brand == null) return SizedBox(width: width, height: height);
+    final logo = _logos[name.toUpperCase()];
+    if (logo != null) {
+      return SizedBox(
+        width: width,
+        height: height,
+        child: SvgPicture.asset(logo, fit: BoxFit.contain),
+      );
+    }
 
-    final (color, label) = brand;
+    // COD tidak punya logo brand.
     return Container(
       width: width,
       height: height,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: color,
+        color: const Color(0xFF15803D),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
-        label,
-        maxLines: 1,
+        'COD',
         style: AppTextStyles.caption2.copyWith(
           color: AppColors.white,
-          fontSize: label.length > 3 ? 11 : 13,
+          fontSize: 13,
           fontWeight: FontWeight.w800,
-          letterSpacing: .2,
         ),
       ),
     );
