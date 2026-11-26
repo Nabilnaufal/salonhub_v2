@@ -9,7 +9,7 @@ class InvoiceController extends GetxController {
   int serviceFeePrice = 25000;
   int totalPrice = 45000;
   String bookingCode = 'SBH-260115-0800';
-  String paymentMethodName = 'QRIS';
+  String paymentMethodName = 'ShopeePay';
   String shopName = 'Barbershop';
   bool isDownloading = false;
 

@@ -72,18 +72,15 @@ class MitraSettingsController extends GetxController {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: const [
             Text(
-              'Customer memilih metode saat membayar pesanan. Pembayaran '
-              'dikonfirmasi manual oleh mitra (belum terhubung payment '
-              'gateway).',
+              'Customer memilih metode saat membayar pesanan. ShopeePay dan '
+              'DANA diproses otomatis lewat Doku, COD ditandai lunas oleh '
+              'mitra saat uang diterima.',
               style: TextStyle(fontSize: 12, height: 1.4),
             ),
             SizedBox(height: 12),
-            _PaymentRow(name: 'QRIS', note: 'Demo'),
-            _PaymentRow(name: 'Transfer BCA', note: 'Demo'),
-            _PaymentRow(name: 'Transfer Mandiri', note: 'Demo'),
-            _PaymentRow(name: 'Transfer BRI', note: 'Demo'),
-            _PaymentRow(name: 'Transfer BNI', note: 'Demo'),
-            _PaymentRow(name: 'Tunai (walk-in)', note: 'Demo'),
+            _PaymentRow(name: 'ShopeePay', note: 'Doku'),
+            _PaymentRow(name: 'DANA', note: 'Doku'),
+            _PaymentRow(name: 'COD', note: 'Tunai di tempat'),
           ],
         ),
       ),

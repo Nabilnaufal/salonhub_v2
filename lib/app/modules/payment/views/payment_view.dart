@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:lottie/lottie.dart';
 import 'package:salonhub_v2/app/constant/theme.dart';
 import 'package:salonhub_v2/app/widgets/app_primary_button.dart';
+import 'package:salonhub_v2/app/widgets/payment_method_logo.dart';
 
 import '../controllers/payment_controller.dart';
 
@@ -119,7 +119,11 @@ class PaymentView extends GetView<PaymentController> {
             color: AppColors.blueGray50,
             borderRadius: BorderRadius.circular(8),
           ),
-          child: SvgPicture.asset(controller.methodImage, fit: BoxFit.contain),
+          child: PaymentMethodLogo(
+            name: controller.methodName,
+            width: 96,
+            height: 40,
+          ),
         ),
         const SizedBox(height: 14),
         Text(

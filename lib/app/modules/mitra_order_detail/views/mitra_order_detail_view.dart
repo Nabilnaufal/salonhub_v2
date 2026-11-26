@@ -563,6 +563,30 @@ class MitraOrderDetailView extends GetView<MitraOrderDetailController> {
               ),
             ],
           ),
+          if (!order.isPaid) ...[
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              height: 40,
+              child: OutlinedButton(
+                onPressed: controller.markPaid,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary900,
+                  side: const BorderSide(color: AppColors.primary900),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                ),
+                child: Text(
+                  'Tandai sudah dibayar',
+                  style: AppTextStyles.caption1.copyWith(
+                    color: AppColors.primary900,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

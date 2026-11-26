@@ -196,7 +196,7 @@ class MitraOrder {
   String get serviceSummary =>
       services.map((service) => service.name).join(', ');
 
-  MitraOrder copyWith({MitraOrderStatus? status}) {
+  MitraOrder copyWith({MitraOrderStatus? status, bool? isPaid}) {
     return MitraOrder(
       id: id,
       customerName: customerName,
@@ -210,7 +210,7 @@ class MitraOrder {
       status: status ?? this.status,
       paymentMethod: paymentMethod,
       note: note,
-      isPaid: isPaid,
+      isPaid: isPaid ?? this.isPaid,
       scheduledAt: scheduledAt,
     );
   }

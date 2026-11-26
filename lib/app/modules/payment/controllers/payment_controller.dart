@@ -9,8 +9,7 @@ import 'package:salonhub_v2/app/widgets/app_snackbar.dart';
 class PaymentController extends GetxController {
   final catalog = Get.find<CatalogService>();
 
-  String methodName = 'QRIS';
-  String methodImage = 'lib/assets/icons/QRIS Logo - Black - zonalogo.com.svg';
+  String methodName = 'ShopeePay';
   String bookingId = '';
   int totalPrice = 0;
   String appointmentDateLabel = '';
@@ -121,9 +120,6 @@ class PaymentController extends GetxController {
 
     final name = arguments['methodName'];
     if (name is String) methodName = name;
-
-    final image = arguments['methodImage'];
-    if (image is String) methodImage = image;
 
     final id = arguments['bookingId'];
     if (id is String) bookingId = id;

@@ -195,7 +195,6 @@ class AppointmentPaymentView extends GetView<AppointmentPaymentController> {
                 child: PaymentMethodCard(
                   name: method.name,
                   description: method.description,
-                  image: method.image,
                   selected: controller.selectedPaymentIndex.value == index,
                   onTap: () => controller.selectPayment(index),
                 ),

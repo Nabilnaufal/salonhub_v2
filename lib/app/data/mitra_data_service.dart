@@ -345,6 +345,18 @@ class MitraDataService extends GetxService {
     }
   }
 
+  /// Tandai pesanan lunas (dipakai untuk pembayaran tunai/COD di tempat).
+  Future<void> markOrderPaid(String orderId, {String method = 'COD'}) async {
+    await _client
+        .from('bookings')
+        .update({'is_paid': true, 'payment_method': method})
+        .eq('id', orderId);
+    final index = orders.indexWhere((order) => order.id == orderId);
+    if (index != -1) {
+      orders[index] = orders[index].copyWith(isPaid: true);
+    }
+  }
+
   Future<void> toggleShop() async {
     final id = _shopId;
     if (id == null) return;

@@ -32,7 +32,7 @@ class MitraSettingsView extends GetView<MitraSettingsController> {
               _SettingRow(
                 iconPath: 'lib/assets/icons/Wallet Money.svg',
                 title: 'Metode pembayaran',
-                subtitle: 'QRIS dan transfer bank',
+                subtitle: 'ShopeePay, DANA, dan COD',
                 onTap: controller.openPaymentMethods,
               ),
               _SettingRow(

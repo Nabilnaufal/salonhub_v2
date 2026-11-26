@@ -1,20 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:salonhub_v2/app/constant/theme.dart';
+import 'package:salonhub_v2/app/widgets/payment_method_logo.dart';
 
 class PaymentMethodCard extends StatelessWidget {
   const PaymentMethodCard({
     super.key,
     required this.name,
     required this.description,
-    required this.image,
+    this.image,
     required this.selected,
     required this.onTap,
   });
 
   final String name;
   final String description;
-  final String image;
+  final String? image;
   final bool selected;
   final VoidCallback onTap;
 
@@ -46,7 +47,12 @@ class PaymentMethodCard extends StatelessWidget {
                   color: AppColors.blueGray50,
                   borderRadius: BorderRadius.circular(6),
                 ),
-                child: SvgPicture.asset(image),
+                child: PaymentMethodLogo(
+                  name: name,
+                  image: image,
+                  width: 52,
+                  height: 30,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(

@@ -48,6 +48,25 @@ class MitraOrderDetailController extends GetxController {
     );
   }
 
+  Future<void> markPaid() async {
+    final current = order;
+    if (current == null || current.isPaid) return;
+
+    isBusy.value = true;
+    try {
+      await data.markOrderPaid(current.id);
+      showAppSnack('Pembayaran diterima', 'Pesanan ditandai sudah dibayar.');
+    } catch (_) {
+      showAppSnack(
+        'Gagal menyimpan',
+        'Status pembayaran belum tersimpan. Coba lagi.',
+        type: AppSnackType.error,
+      );
+    } finally {
+      isBusy.value = false;
+    }
+  }
+
   Future<void> cancelOrder() async {
     final confirmed = await Get.dialog<bool>(
       AlertDialog(

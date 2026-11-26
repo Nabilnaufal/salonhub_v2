@@ -6,12 +6,14 @@ class PaymentMethod {
   const PaymentMethod({
     required this.name,
     required this.description,
-    required this.image,
+    required this.viaDoku,
   });
 
   final String name;
   final String description;
-  final String image;
+
+  /// COD dibayar di tempat, tanpa halaman pembayaran Doku.
+  final bool viaDoku;
 }
 
 class AppointmentPaymentController extends GetxController {
@@ -33,32 +35,19 @@ class AppointmentPaymentController extends GetxController {
 
   final paymentMethods = const [
     PaymentMethod(
-      name: 'QRIS',
-      description: 'Scan kode QR dengan aplikasi pembayaran',
-      image: 'lib/assets/icons/QRIS Logo - Black - zonalogo.com.svg',
+      name: 'ShopeePay',
+      description: 'Bayar dengan saldo ShopeePay',
+      viaDoku: true,
     ),
     PaymentMethod(
-      name: 'BCA',
-      description: 'Transfer melalui Bank BCA',
-      image:
-          'lib/assets/icons/Bank Central Asia (BCA) Logo - Colored - zonalogo.com.svg',
+      name: 'DANA',
+      description: 'Bayar dengan saldo DANA',
+      viaDoku: true,
     ),
     PaymentMethod(
-      name: 'Mandiri',
-      description: 'Transfer melalui Bank Mandiri',
-      image: 'lib/assets/icons/Bank Mandiri Logo - Colored - zonalogo.com.svg',
-    ),
-    PaymentMethod(
-      name: 'BRI',
-      description: 'Transfer melalui Bank BRI',
-      image:
-          'lib/assets/icons/Bank Rakyat Indonesia (BRI) Logo - Vertical Colored - zonalogo.com.svg',
-    ),
-    PaymentMethod(
-      name: 'BNI',
-      description: 'Transfer melalui Bank BNI',
-      image:
-          'lib/assets/icons/Bank Negara Indonesia (BNI) Logo - Colored - zonalogo.com.svg',
+      name: 'COD',
+      description: 'Bayar tunai saat datang ke barbershop',
+      viaDoku: false,
     ),
   ];
 
@@ -111,11 +100,27 @@ class AppointmentPaymentController extends GetxController {
   void proceedToPayment() {
     final method = paymentMethods[selectedPaymentIndex.value];
 
+    if (!method.viaDoku) {
+      // COD: booking langsung selesai, mitra menandai lunas saat dibayar tunai.
+      Get.offNamed(
+        Routes.INVOICE,
+        arguments: {
+          'appointmentDateLabel': appointmentDateLabel,
+          'bookingCode': bookingCode,
+          'paymentMethodName': method.name,
+          'serviceName': serviceName,
+          'servicePrice': servicePrice,
+          'serviceFeePrice': serviceFeePrice,
+          'totalPrice': totalPrice,
+        },
+      );
+      return;
+    }
+
     Get.toNamed(
       Routes.PAYMENT,
       arguments: {
         'methodName': method.name,
-        'methodImage': method.image,
         'bookingId': bookingId,
         'bookingCode': bookingCode,
         'shopName': shopName,
