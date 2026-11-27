@@ -2,6 +2,7 @@ import 'package:get/get.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/barber.dart';
+import 'user_location.dart';
 
 class ShopDetail {
   const ShopDetail({
@@ -54,9 +55,17 @@ class CatalogService extends GetxService {
         );
       }
 
+      // Jarak dihitung dari posisi pengguna, bukan titik tetap.
+      final origin = await currentUserLocation();
+
       final result =
           rows
-              .map((row) => Barber.fromShop(row.cast<String, dynamic>()))
+              .map(
+                (row) => Barber.fromShop(
+                  row.cast<String, dynamic>(),
+                  origin: origin,
+                ),
+              )
               .where(
                 (shop) =>
                     (minRating == null ||

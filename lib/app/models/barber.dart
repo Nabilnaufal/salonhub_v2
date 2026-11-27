@@ -1,18 +1,17 @@
 import 'dart:math' as math;
 
-/// Titik pusat perkiraan untuk menghitung jarak (Yogyakarta).
-const _originLat = -7.7508;
-const _originLng = 110.3794;
+import 'package:latlong2/latlong.dart';
 
-double distanceInKm(double? lat, double? lng) {
-  if (lat == null || lng == null) return 0;
+/// Jarak (km) dari [origin] ke koordinat toko. 0 bila salah satu kosong.
+double distanceInKm(double? lat, double? lng, {LatLng? origin}) {
+  if (lat == null || lng == null || origin == null) return 0;
 
   const earthRadius = 6371.0;
-  final dLat = _degreesToRadians(lat - _originLat);
-  final dLng = _degreesToRadians(lng - _originLng);
+  final dLat = _degreesToRadians(lat - origin.latitude);
+  final dLng = _degreesToRadians(lng - origin.longitude);
   final a =
       math.sin(dLat / 2) * math.sin(dLat / 2) +
-      math.cos(_degreesToRadians(_originLat)) *
+      math.cos(_degreesToRadians(origin.latitude)) *
           math.cos(_degreesToRadians(lat)) *
           math.sin(dLng / 2) *
           math.sin(dLng / 2);
@@ -31,6 +30,7 @@ class Barber {
     required this.image,
     this.latitude,
     this.longitude,
+    this.origin,
   });
 
   final String id;
@@ -42,16 +42,19 @@ class Barber {
   final double? latitude;
   final double? longitude;
 
+  /// Lokasi pengguna saat data dimuat; dasar perhitungan jarak.
+  final LatLng? origin;
+
   /// Alamat plus jarak bila koordinat tersedia.
   String get locationLabel =>
       distance.isEmpty ? description : '$description ($distance)';
 
-  double get distanceKm => distanceInKm(latitude, longitude);
+  double get distanceKm => distanceInKm(latitude, longitude, origin: origin);
 
-  factory Barber.fromShop(Map<String, dynamic> shop) {
+  factory Barber.fromShop(Map<String, dynamic> shop, {LatLng? origin}) {
     final latitude = (shop['latitude'] as num?)?.toDouble();
     final longitude = (shop['longitude'] as num?)?.toDouble();
-    final km = distanceInKm(latitude, longitude);
+    final km = distanceInKm(latitude, longitude, origin: origin);
 
     return Barber(
       id: shop['id'] as String,
@@ -62,6 +65,7 @@ class Barber {
       image: shop['image_url'] as String? ?? '',
       latitude: latitude,
       longitude: longitude,
+      origin: origin,
     );
   }
 }
