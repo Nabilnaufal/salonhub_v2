@@ -42,6 +42,10 @@ class _HomeRecommendedSectionState extends State<HomeRecommendedSection> {
       return const SizedBox.shrink();
     }
 
+    // Batasi kartu unggulan dan daftar bawah supaya halaman tidak kepanjangan.
+    final featured = widget.barbers.take(4).toList();
+    final list = widget.barbers.skip(1).take(6).toList();
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -58,33 +62,31 @@ class _HomeRecommendedSectionState extends State<HomeRecommendedSection> {
           height: 294,
           child: PageView.builder(
             controller: _pageController,
-            itemCount: widget.barbers.length,
+            itemCount: featured.length,
             onPageChanged: (index) {
               setState(() => _selectedPage = index);
             },
             itemBuilder: (context, index) {
               return _FeaturedBarberCard(
-                barber: widget.barbers[index],
+                barber: featured[index],
                 onTap: widget.onBarberTap == null
                     ? null
-                    : () => widget.onBarberTap!(widget.barbers[index]),
+                    : () => widget.onBarberTap!(featured[index]),
               );
             },
           ),
         ),
         const SizedBox(height: 8),
-        _buildPageIndicator(),
+        _buildPageIndicator(featured.length),
         const SizedBox(height: 14),
-        ...widget.barbers
-            .skip(1)
-            .map(
-              (barber) => _RecommendedBarberItem(
-                barber,
-                onTap: widget.onBarberTap == null
-                    ? null
-                    : () => widget.onBarberTap!(barber),
-              ),
-            ),
+        ...list.map(
+          (barber) => _RecommendedBarberItem(
+            barber,
+            onTap: widget.onBarberTap == null
+                ? null
+                : () => widget.onBarberTap!(barber),
+          ),
+        ),
         const SizedBox(height: 2),
         Center(
           child: OutlinedButton(
@@ -121,10 +123,10 @@ class _HomeRecommendedSectionState extends State<HomeRecommendedSection> {
     );
   }
 
-  Widget _buildPageIndicator() {
+  Widget _buildPageIndicator(int count) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.end,
-      children: List.generate(widget.barbers.length, (index) {
+      children: List.generate(count, (index) {
         final isSelected = index == _selectedPage;
 
         return AnimatedContainer(
