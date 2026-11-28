@@ -700,7 +700,7 @@ class OrdersView extends GetView<OrdersController> {
   Widget _buildBarberSection(BookingOrder order) {
     return _detailSection(
       icon: 'User.svg',
-      title: 'Stylist',
+      title: 'Stylish',
       child: _personRow(
         image: order.barberImage,
         name: order.barberName,
