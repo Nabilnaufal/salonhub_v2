@@ -51,8 +51,8 @@ class HomeView extends GetView<HomeController> {
                         color: AppColors.primary900,
                         width: 1.5,
                       ),
-                      minimumSize: const Size(0, 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      minimumSize: const Size(0, 40),
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(8),
                       ),
@@ -62,15 +62,16 @@ class HomeView extends GetView<HomeController> {
                       children: [
                         Text(
                           'Lihat Semua',
-                          style: AppTextStyles.headline4.copyWith(
+                          style: AppTextStyles.subHeadline3.copyWith(
                             color: AppColors.primary900,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(width: 8),
+                        const SizedBox(width: 6),
                         SvgPicture.asset(
                           'lib/assets/icons/Square Arrow Right Up.svg',
-                          width: 24,
-                          height: 24,
+                          width: 18,
+                          height: 18,
                         ),
                       ],
                     ),
