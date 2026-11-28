@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:salonhub_v2/app/constant/theme.dart';
-import 'package:salonhub_v2/app/models/barber.dart';
 
 import '../controllers/orders_controller.dart';
 import 'package:salonhub_v2/app/widgets/app_photo.dart';
@@ -80,12 +79,27 @@ class OrdersView extends GetView<OrdersController> {
 
   Widget _buildContent(BuildContext context) {
     if (controller.isHistory) {
+      final finished = controller.latestFinished;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _buildTabSwitcher(),
-          const SizedBox(height: 24),
-          ...controller.historyBarbers.map(_buildHistoryItem),
+          if (finished != null) ...[
+            const SizedBox(height: 20),
+            _buildReviewSection(finished),
+          ],
+          const SizedBox(height: 20),
+          if (controller.historyOrders.isEmpty)
+            Center(
+              child: Text(
+                'Belum ada riwayat pesanan.',
+                style: AppTextStyles.body2.copyWith(
+                  color: AppColors.blueGray500,
+                ),
+              ),
+            )
+          else
+            ...controller.historyOrders.map(_buildHistoryItem),
         ],
       );
     }
@@ -137,46 +151,297 @@ class OrdersView extends GetView<OrdersController> {
     );
   }
 
-  Widget _buildHistoryItem(Barber barber) {
+  Widget _buildReviewSection(BookingOrder order) {
+    final reviewed = order.reviewRating != null;
+    final rating = order.reviewRating ?? 0;
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.white,
+        borderRadius: BorderRadius.circular(10),
+        boxShadow: const [
+          BoxShadow(
+            color: AppColors.blueGray200,
+            blurRadius: 8,
+            offset: Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            reviewed ? 'Ulasan kamu' : 'Beri ulasan',
+            style: AppTextStyles.body3.copyWith(
+              color: AppColors.blueGray900,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            reviewed
+                ? 'Terima kasih sudah memberi ulasan untuk ${order.shopName}.'
+                : 'Bagaimana hasil layanan di ${order.shopName}? '
+                      'Beri bintang dan ulasanmu.',
+            style: AppTextStyles.caption1.copyWith(
+              color: AppColors.blueGray500,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              for (var i = 1; i <= 5; i++)
+                Padding(
+                  padding: const EdgeInsets.only(right: 4),
+                  child: SvgPicture.asset(
+                    '$_iconPath${i <= rating ? 'star-yellow.svg' : 'Star.svg'}',
+                    width: 22,
+                    height: 22,
+                    colorFilter: i <= rating
+                        ? null
+                        : const ColorFilter.mode(
+                            AppColors.blueGray300,
+                            BlendMode.srcIn,
+                          ),
+                  ),
+                ),
+              const Spacer(),
+              if (!reviewed)
+                SizedBox(
+                  height: 32,
+                  child: FilledButton(
+                    onPressed: () => controller.openRatingReview(order),
+                    style: FilledButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      backgroundColor: AppColors.primary900,
+                      foregroundColor: AppColors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(7),
+                      ),
+                    ),
+                    child: Text(
+                      'Beri ulasan',
+                      style: AppTextStyles.caption1.copyWith(
+                        color: AppColors.white,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHistoryItem(BookingOrder order) {
+    final statusColor = order.isCancelled
+        ? AppColors.red700
+        : order.status == BookingStatus.finished
+        ? AppColors.teal700
+        : AppColors.secondary900;
+    final statusBackground = order.isCancelled
+        ? AppColors.red100
+        : order.status == BookingStatus.finished
+        ? AppColors.teal100
+        : AppColors.secondary50;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
+      child: Material(
+        color: AppColors.teal100.withValues(alpha: .38),
+        borderRadius: BorderRadius.circular(10),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(10),
+          onTap: () => _showHistoryDetail(order),
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: AppPhoto(
+                    order.shopImage,
+                    width: 76,
+                    height: 76,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        order.shopName,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.body3.copyWith(
+                          color: AppColors.blueGray900,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 3,
+                        ),
+                        decoration: BoxDecoration(
+                          color: statusBackground,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: Text(
+                          order.isCancelled ? 'Dibatalkan' : order.status.label,
+                          style: AppTextStyles.caption2.copyWith(
+                            color: statusColor,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      _historyInfoRow(
+                        icon: 'Calendar.svg',
+                        text: order.dateLabel,
+                      ),
+                      const SizedBox(height: 4),
+                      _historyInfoRow(
+                        icon: 'Map Point.svg',
+                        text: order.location,
+                      ),
+                    ],
+                  ),
+                ),
+                IconButton(
+                  onPressed: () => controller.deleteHistory(order),
+                  tooltip: 'Hapus',
+                  visualDensity: VisualDensity.compact,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(
+                    minWidth: 34,
+                    minHeight: 34,
+                  ),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: 22,
+                    color: AppColors.red600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showHistoryDetail(BookingOrder order) {
+    Get.bottomSheet(
+      SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  margin: const EdgeInsets.only(bottom: 16),
+                  decoration: BoxDecoration(
+                    color: AppColors.blueGray300,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              Text(
+                'Detail riwayat',
+                style: AppTextStyles.headline4.copyWith(
+                  color: AppColors.blueGray900,
+                ),
+              ),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(8),
+                    child: AppPhoto(
+                      order.shopImage,
+                      width: 56,
+                      height: 56,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      order.shopName,
+                      style: AppTextStyles.body3.copyWith(
+                        color: AppColors.blueGray900,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 14),
+              const Divider(height: 1, color: AppColors.blueGray200),
+              _sheetInfo('Calendar.svg', 'Tanggal & waktu', order.dateLabel),
+              _sheetInfo('Map Point.svg', 'Lokasi', order.location),
+              _sheetInfo(
+                'Scissors.svg',
+                'Layanan',
+                order.services.map((service) => service.name).join(', '),
+              ),
+              _sheetInfo('User.svg', 'Stylish', order.barberName),
+              _sheetInfo(
+                'Star.svg',
+                'Status',
+                order.isCancelled ? 'Dibatalkan' : order.status.label,
+              ),
+            ],
+          ),
+        ),
+      ),
+      backgroundColor: AppColors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
+    );
+  }
+
+  Widget _sheetInfo(String icon, String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: AppPhoto(
-              barber.image,
-              width: 92,
-              height: 92,
-              fit: BoxFit.cover,
+          SvgPicture.asset(
+            '$_iconPath$icon',
+            width: 18,
+            height: 18,
+            colorFilter: const ColorFilter.mode(
+              AppColors.blueGray500,
+              BlendMode.srcIn,
             ),
           ),
           const SizedBox(width: 10),
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 1),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    barber.name,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.body3.copyWith(
-                      color: AppColors.blueGray900,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  _historyInfoRow(
-                    icon: 'Map Point.svg',
-                    text: barber.locationLabel,
-                  ),
-                  const SizedBox(height: 5),
-                  _historyInfoRow(icon: 'Star.svg', text: barber.rating),
-                ],
+          SizedBox(
+            width: 108,
+            child: Text(
+              label,
+              style: AppTextStyles.caption1.copyWith(
+                color: AppColors.blueGray500,
               ),
+            ),
+          ),
+          Expanded(
+            child: Text(
+              value.isEmpty ? '-' : value,
+              style: AppTextStyles.body3.copyWith(color: AppColors.blueGray900),
             ),
           ),
         ],

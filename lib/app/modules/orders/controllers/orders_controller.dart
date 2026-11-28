@@ -80,6 +80,7 @@ class BookingOrder {
     required this.status,
     this.isCancelled = false,
     this.timeEstimation,
+    this.reviewRating,
   });
 
   final String id;
@@ -96,6 +97,7 @@ class BookingOrder {
   final BookingStatus status;
   final bool isCancelled;
   final String? timeEstimation;
+  final int? reviewRating;
 
   BookingOrder copyWith({
     BookingStatus? status,
@@ -117,6 +119,7 @@ class BookingOrder {
       status: status ?? this.status,
       isCancelled: isCancelled,
       timeEstimation: timeEstimation ?? this.timeEstimation,
+      reviewRating: reviewRating,
     );
   }
 }
@@ -145,6 +148,7 @@ class OrdersController extends GetxController {
   final isLoading = false.obs;
 
   final historyBarbers = <Barber>[].obs;
+  final historyOrders = <BookingOrder>[].obs;
   final activeOrder = _emptyOrder.obs;
   var historyOrder = BookingOrder(
     shopName: '',
@@ -179,7 +183,19 @@ class OrdersController extends GetxController {
           .eq('customer_id', uid)
           .order('scheduled_at', ascending: false);
 
-      final orders = rows.map(_mapBooking).toList();
+      final reviewRows = await _client
+          .from('reviews')
+          .select('booking_id, rating')
+          .eq('customer_id', uid);
+      final reviewByBooking = {
+        for (final review in reviewRows)
+          if (review['booking_id'] != null)
+            review['booking_id'] as String: (review['rating'] as num).toInt(),
+      };
+
+      final orders = rows
+          .map((row) => _mapBooking(row, reviewByBooking))
+          .toList();
       final finished = orders
           .where(
             (order) =>
@@ -198,6 +214,7 @@ class OrdersController extends GetxController {
         activeOrder.value = _emptyOrder;
       }
 
+      historyOrders.assignAll(finished);
       historyBarbers.assignAll(
         finished.map(
           (order) => Barber(
@@ -220,7 +237,10 @@ class OrdersController extends GetxController {
     }
   }
 
-  BookingOrder _mapBooking(Map<String, dynamic> row) {
+  BookingOrder _mapBooking(
+    Map<String, dynamic> row,
+    Map<String, int> reviewByBooking,
+  ) {
     final shop = row['shops'] as Map?;
     final barber = row['barbers'] as Map?;
     final items = (row['booking_items'] as List? ?? [])
@@ -258,6 +278,7 @@ class OrdersController extends GetxController {
       barberImage: barber?['image_url'] as String? ?? '',
       status: BookingStatusX.fromBackend(row['status'] as String?),
       isCancelled: row['status'] == 'cancelled',
+      reviewRating: reviewByBooking[row['id']],
     );
   }
 
@@ -288,6 +309,16 @@ class OrdersController extends GetxController {
       selectedTab.value == 0 ? activeOrder.value : historyOrder;
 
   bool get isHistory => selectedTab.value == 1;
+
+  /// Riwayat selesai terbaru untuk kartu ulasan (bukan yang dibatalkan).
+  BookingOrder? get latestFinished {
+    for (final order in historyOrders) {
+      if (order.status == BookingStatus.finished && !order.isCancelled) {
+        return order;
+      }
+    }
+    return null;
+  }
 
   void selectTab(int index) {
     selectedTab.value = index;
@@ -343,6 +374,41 @@ class OrdersController extends GetxController {
     }
   }
 
+  Future<void> deleteHistory(BookingOrder order) async {
+    final confirmed = await Get.dialog<bool>(
+      AlertDialog(
+        title: const Text('Hapus riwayat?'),
+        content: const Text(
+          'Pesanan ini akan dihapus dari riwayat dan tidak dapat dikembalikan.',
+        ),
+        actions: [
+          TextButton(onPressed: Get.back, child: const Text('Kembali')),
+          FilledButton(
+            onPressed: () => Get.back(result: true),
+            child: const Text('Hapus'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    isBusy.value = true;
+    try {
+      await catalog.deleteBooking(order.id);
+      await load();
+      showAppSnack('Riwayat dihapus', 'Pesanan dihapus dari riwayat.');
+    } catch (_) {
+      showAppSnack(
+        'Gagal menghapus',
+        'Coba lagi beberapa saat.',
+        type: AppSnackType.error,
+      );
+    } finally {
+      isBusy.value = false;
+    }
+  }
+
   Future<void> openMaps(BuildContext context) async {
     final coordinates = await catalog.shopCoordinates(currentOrder.shopId);
     if (coordinates == null) {
@@ -374,8 +440,8 @@ class OrdersController extends GetxController {
     );
   }
 
-  void openRatingReview(BookingOrder order) {
-    Get.toNamed(
+  Future<void> openRatingReview(BookingOrder order) async {
+    await Get.toNamed(
       Routes.RATING_REVIEW,
       arguments: {
         'bookingId': order.id,
@@ -386,6 +452,8 @@ class OrdersController extends GetxController {
         'shopImage': order.shopImage,
       },
     );
+    // Segarkan supaya bintang ulasan langsung muncul setelah kirim ulasan.
+    await load();
   }
 
   void changeNavigation(int index) {

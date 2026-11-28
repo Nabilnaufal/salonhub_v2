@@ -453,4 +453,16 @@ class CatalogService extends GetxService {
       'comment': comment,
     });
   }
+
+  Future<void> deleteBooking(String bookingId) async {
+    final rows = await _client
+        .from('bookings')
+        .delete()
+        .eq('id', bookingId)
+        .select('id');
+    // Delete yang ditolak RLS tidak melempar error, jadi cek hasilnya.
+    if (rows.isEmpty) {
+      throw StateError('Riwayat tidak bisa dihapus.');
+    }
+  }
 }
