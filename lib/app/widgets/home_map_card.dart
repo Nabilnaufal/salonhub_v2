@@ -73,14 +73,35 @@ class _HomeMapCardState extends State<HomeMapCard> {
                   ...shops.map(
                     (barber) => Marker(
                       point: LatLng(barber.latitude!, barber.longitude!),
-                      width: 36,
+                      width: 150,
                       height: 36,
-                      child: GestureDetector(
-                        onTap: () => Get.toNamed(
-                          Routes.BARBER_DETAIL,
-                          arguments: barber,
-                        ),
-                        child: const _MapMarker(),
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        alignment: Alignment.center,
+                        children: [
+                          GestureDetector(
+                            onTap: () => Get.toNamed(
+                              Routes.BARBER_DETAIL,
+                              arguments: barber,
+                            ),
+                            child: const _MapMarker(),
+                          ),
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 40,
+                            child: Text(
+                              barber.name,
+                              maxLines: 1,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.caption2.copyWith(
+                                color: AppColors.primary900,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
