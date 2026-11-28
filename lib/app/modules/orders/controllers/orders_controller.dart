@@ -121,6 +121,20 @@ class BookingOrder {
   }
 }
 
+/// Pesanan aktif kosong (mis. setelah dibatalkan / belum ada pesanan).
+const _emptyOrder = BookingOrder(
+  shopName: '',
+  location: '',
+  rating: '',
+  shopImage: '',
+  dateLabel: '',
+  services: [],
+  barberName: '',
+  barberDescription: '',
+  barberImage: '',
+  status: BookingStatus.booked,
+);
+
 class OrdersController extends GetxController {
   final catalog = Get.find<CatalogService>();
   SupabaseClient get _client => Supabase.instance.client;
@@ -131,18 +145,7 @@ class OrdersController extends GetxController {
   final isLoading = false.obs;
 
   final historyBarbers = <Barber>[].obs;
-  final activeOrder = BookingOrder(
-    shopName: '',
-    location: '',
-    rating: '',
-    shopImage: '',
-    dateLabel: '',
-    services: const [],
-    barberName: '',
-    barberDescription: '',
-    barberImage: '',
-    status: BookingStatus.booked,
-  ).obs;
+  final activeOrder = _emptyOrder.obs;
   var historyOrder = BookingOrder(
     shopName: '',
     location: '',
@@ -170,7 +173,9 @@ class OrdersController extends GetxController {
     try {
       final rows = await _client
           .from('bookings')
-          .select('*, booking_items(*), shops(*), barbers(*)')
+          .select(
+            '*, booking_items(*, shop_services(image_url)), shops(*), barbers(*)',
+          )
           .eq('customer_id', uid)
           .order('scheduled_at', ascending: false);
 
@@ -188,6 +193,9 @@ class OrdersController extends GetxController {
       if (latestActive.isNotEmpty) {
         activeOrder.value = latestActive.first;
         isBookingCancelled.value = false;
+      } else {
+        // Jangan pertahankan pesanan lama (mis. yang baru dibatalkan).
+        activeOrder.value = _emptyOrder;
       }
 
       historyBarbers.assignAll(
@@ -239,7 +247,9 @@ class OrdersController extends GetxController {
             (item) => BookingService(
               name: item['name'] as String,
               description: '${item['duration_minutes']} menit',
-              image: '',
+              image:
+                  ((item['shop_services'] as Map?)?['image_url'] as String?) ??
+                  '',
             ),
           )
           .toList(),
@@ -320,6 +330,7 @@ class OrdersController extends GetxController {
         await catalog.cancelBooking(activeOrder.value.id);
       }
       isBookingCancelled.value = true;
+      await load();
       showAppSnack('Pesanan dibatalkan', 'Pesanan kamu berhasil dibatalkan.');
     } catch (_) {
       showAppSnack(

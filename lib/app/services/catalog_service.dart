@@ -351,10 +351,15 @@ class CatalogService extends GetxService {
   }
 
   Future<void> cancelBooking(String bookingId) async {
-    await _client
+    final rows = await _client
         .from('bookings')
         .update({'status': 'cancelled'})
-        .eq('id', bookingId);
+        .eq('id', bookingId)
+        .select('id');
+    // Update yang ditolak RLS tidak melempar error, jadi cek hasilnya.
+    if (rows.isEmpty) {
+      throw StateError('Pesanan tidak bisa dibatalkan.');
+    }
   }
 
   Future<Map<String, dynamic>> ensureConversation(String shopId) async {
