@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:get/get.dart';
 import 'package:salonhub_v2/app/constant/theme.dart';
+import 'package:salonhub_v2/app/models/mitra.dart';
 
 import '../controllers/orders_controller.dart';
 import 'package:salonhub_v2/app/widgets/app_photo.dart';
@@ -251,7 +252,7 @@ class OrdersView extends GetView<OrdersController> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
       child: Material(
-        color: AppColors.teal100.withValues(alpha: .38),
+        color: AppColors.primary50,
         borderRadius: BorderRadius.circular(10),
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
@@ -397,6 +398,11 @@ class OrdersView extends GetView<OrdersController> {
                 order.services.map((service) => service.name).join(', '),
               ),
               _sheetInfo('User.svg', 'Stylish', order.barberName),
+              _sheetInfo(
+                'Wallet Money.svg',
+                'Total harga',
+                formatRupiah(order.totalPrice),
+              ),
               _sheetInfo(
                 'Star.svg',
                 'Status',

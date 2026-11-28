@@ -81,6 +81,7 @@ class BookingOrder {
     this.isCancelled = false,
     this.timeEstimation,
     this.reviewRating,
+    this.totalPrice = 0,
   });
 
   final String id;
@@ -98,6 +99,7 @@ class BookingOrder {
   final bool isCancelled;
   final String? timeEstimation;
   final int? reviewRating;
+  final int totalPrice;
 
   BookingOrder copyWith({
     BookingStatus? status,
@@ -120,6 +122,7 @@ class BookingOrder {
       isCancelled: isCancelled,
       timeEstimation: timeEstimation ?? this.timeEstimation,
       reviewRating: reviewRating,
+      totalPrice: totalPrice,
     );
   }
 }
@@ -279,6 +282,7 @@ class OrdersController extends GetxController {
       status: BookingStatusX.fromBackend(row['status'] as String?),
       isCancelled: row['status'] == 'cancelled',
       reviewRating: reviewByBooking[row['id']],
+      totalPrice: (row['total_price'] as num?)?.toInt() ?? 0,
     );
   }
 
