@@ -43,3 +43,6 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Akun demo (jangan di-commit)
+ACCOUNTS.md
