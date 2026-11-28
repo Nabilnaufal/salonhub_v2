@@ -86,10 +86,10 @@ class OrdersView extends GetView<OrdersController> {
         children: [
           _buildTabSwitcher(),
           if (finished != null) ...[
-            const SizedBox(height: 20),
+            const SizedBox(height: 16),
             _buildReviewSection(finished),
           ],
-          const SizedBox(height: 20),
+          const SizedBox(height: 14),
           if (controller.historyOrders.isEmpty)
             Center(
               child: Text(
@@ -157,18 +157,7 @@ class OrdersView extends GetView<OrdersController> {
     final rating = order.reviewRating ?? 0;
 
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: AppColors.white,
-        borderRadius: BorderRadius.circular(10),
-        boxShadow: const [
-          BoxShadow(
-            color: AppColors.blueGray200,
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.symmetric(vertical: 2),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -250,15 +239,14 @@ class OrdersView extends GetView<OrdersController> {
         : AppColors.secondary50;
 
     return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
+      padding: const EdgeInsets.only(bottom: 10),
       child: Material(
-        color: AppColors.primary50,
-        borderRadius: BorderRadius.circular(10),
+        type: MaterialType.transparency,
         child: InkWell(
           borderRadius: BorderRadius.circular(10),
           onTap: () => _showHistoryDetail(order),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 2),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
