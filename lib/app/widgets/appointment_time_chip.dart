@@ -17,7 +17,11 @@ class AppointmentTimeChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final foreground = enabled ? AppColors.primary900 : AppColors.primary300;
+    final foreground = selected
+        ? AppColors.white
+        : enabled
+        ? AppColors.primary900
+        : AppColors.primary300;
 
     return InkWell(
       onTap: enabled ? onTap : null,
@@ -27,7 +31,7 @@ class AppointmentTimeChip extends StatelessWidget {
         height: 25,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary50 : null,
+          color: selected ? AppColors.primary900 : null,
           border: Border.all(
             color: selected || enabled
                 ? AppColors.primary900
