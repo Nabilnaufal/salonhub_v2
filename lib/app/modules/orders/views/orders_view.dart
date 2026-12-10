@@ -36,6 +36,13 @@ class OrdersView extends GetView<OrdersController> {
                     duration: const Duration(milliseconds: 220),
                     switchInCurve: Curves.easeOut,
                     switchOutCurve: Curves.easeIn,
+                    layoutBuilder: (currentChild, previousChildren) => Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ...previousChildren,
+                        if (currentChild != null) currentChild,
+                      ],
+                    ),
                     child: SingleChildScrollView(
                       key: ValueKey(controller.selectedTab.value),
                       padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
