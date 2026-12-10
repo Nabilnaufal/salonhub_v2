@@ -51,21 +51,10 @@ class BookAppointmentController extends GetxController {
 
   final stylists = <AppointmentStylist>[].obs;
   final services = <AppointmentService>[].obs;
+  final openingHours = <Map<String, dynamic>>[];
 
-  final availableTimes = const [
-    '08.00',
-    '08.30',
-    '09.00',
-    '09.30',
-    '10.00',
-    '10.30',
-    '11.30',
-    '13.00',
-    '15.30',
-    '16.00',
-    '17.00',
-    '17.30',
-  ];
+  /// Slot 30 menit dari jam operasional toko pada tanggal terpilih.
+  final availableTimes = <String>[].obs;
 
   final unavailableTimes = <String>{}.obs;
 
@@ -125,6 +114,10 @@ class BookAppointmentController extends GetxController {
 
       if (stylists.isNotEmpty) selectedStylistIndex.value = 0;
       if (services.isNotEmpty) selectedServiceIndexes.add(0);
+      openingHours
+        ..clear()
+        ..addAll(detail.hours);
+      _rebuildTimes();
       await _loadBookedSlots();
     } finally {
       isLoading.value = false;
@@ -152,6 +145,7 @@ class BookAppointmentController extends GetxController {
 
   void selectDate(int date) {
     selectedDate.value = date;
+    _rebuildTimes();
     update();
     _loadBookedSlots();
   }
@@ -172,6 +166,25 @@ class BookAppointmentController extends GetxController {
     displayedMonth.value.month,
     selectedDate.value,
   );
+
+  /// Jam buka/tutup (menit sejak 00.00) untuk tanggal terpilih.
+  void _rebuildTimes() {
+    final day = selectedDateTime.weekday - 1; // 0 = Senin, sama seperti DB.
+    final row = openingHours.firstWhereOrNull(
+      (hour) => hour['day_of_week'] == day,
+    );
+
+    final times = row != null && row['is_closed'] != true
+        ? timeSlotsBetween(
+            row['open_time'] as String?,
+            row['close_time'] as String?,
+          )
+        : <String>[];
+    availableTimes.assignAll(times);
+    if (!times.contains(selectedTime.value)) {
+      selectedTime.value = times.isEmpty ? '' : times.first;
+    }
+  }
 
   Future<void> _loadBookedSlots() async {
     if (shopId.isEmpty) return;
@@ -226,6 +239,7 @@ class BookAppointmentController extends GetxController {
 
     displayedMonth.value = nextMonth;
     selectedDate.value = selectedDay;
+    _rebuildTimes();
     update();
     _loadBookedSlots();
   }
@@ -283,6 +297,15 @@ class BookAppointmentController extends GetxController {
       return;
     }
 
+    if (availableTimes.isEmpty) {
+      showAppSnack(
+        'Toko tutup',
+        'Tidak ada jam tersedia pada tanggal ini.',
+        type: AppSnackType.error,
+      );
+      return;
+    }
+
     final parts = selectedTime.value.split('.');
     final scheduledAt = DateTime(
       displayedMonth.value.year,
@@ -330,4 +353,24 @@ class BookAppointmentController extends GetxController {
       update();
     }
   }
+}
+
+/// Slot 30 menit dari jam buka ke jam tutup; slot terakhir minimal 30 menit
+/// sebelum tutup. Kosong bila jam tidak valid atau toko tutup seharian.
+List<String> timeSlotsBetween(String? openTime, String? closeTime) {
+  final open = _minutes(openTime);
+  final close = _minutes(closeTime);
+  if (open == null || close == null || close <= open) return const [];
+
+  return [
+    for (var minute = open; minute + 30 <= close; minute += 30)
+      '${(minute ~/ 60).toString().padLeft(2, '0')}.'
+          '${(minute % 60).toString().padLeft(2, '0')}',
+  ];
+}
+
+int? _minutes(String? time) {
+  final parts = time?.split(':');
+  if (parts == null || parts.length < 2) return null;
+  return int.parse(parts[0]) * 60 + int.parse(parts[1]);
 }

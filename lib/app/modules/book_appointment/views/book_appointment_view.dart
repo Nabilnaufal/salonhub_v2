@@ -156,6 +156,13 @@ class BookAppointmentView extends GetView<BookAppointmentController> {
   }
 
   Widget _buildAvailableTimes() {
+    if (controller.availableTimes.isEmpty) {
+      return Text(
+        'Toko tutup pada tanggal ini.',
+        style: AppTextStyles.body3.copyWith(color: AppColors.blueGray500),
+      );
+    }
+
     return Wrap(
       spacing: 8,
       runSpacing: 9,
