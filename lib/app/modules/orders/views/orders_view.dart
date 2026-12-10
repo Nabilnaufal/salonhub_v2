@@ -36,13 +36,10 @@ class OrdersView extends GetView<OrdersController> {
                     duration: const Duration(milliseconds: 220),
                     switchInCurve: Curves.easeOut,
                     switchOutCurve: Curves.easeIn,
-                    layoutBuilder: (currentChild, previousChildren) => Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ...previousChildren,
-                        if (currentChild != null) currentChild,
-                      ],
-                    ),
+                    layoutBuilder: (currentChild, previousChildren) {
+                      if (currentChild == null) return const SizedBox.shrink();
+                      return currentChild;
+                    },
                     child: SingleChildScrollView(
                       key: ValueKey(controller.selectedTab.value),
                       padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
@@ -197,16 +194,20 @@ class OrdersView extends GetView<OrdersController> {
               for (var i = 1; i <= 5; i++)
                 Padding(
                   padding: const EdgeInsets.only(right: 4),
-                  child: SvgPicture.asset(
-                    '$_iconPath${i <= rating ? 'star-yellow.svg' : 'Star.svg'}',
-                    width: 22,
-                    height: 22,
-                    colorFilter: i <= rating
-                        ? null
-                        : const ColorFilter.mode(
-                            AppColors.blueGray300,
-                            BlendMode.srcIn,
-                          ),
+                  child: GestureDetector(
+                    onTap: () =>
+                        controller.openRatingReview(order, initialRating: i),
+                    child: SvgPicture.asset(
+                      '$_iconPath${i <= rating ? 'star-yellow.svg' : 'Star.svg'}',
+                      width: 22,
+                      height: 22,
+                      colorFilter: i <= rating
+                          ? null
+                          : const ColorFilter.mode(
+                              AppColors.blueGray300,
+                              BlendMode.srcIn,
+                            ),
+                    ),
                   ),
                 ),
               const Spacer(),

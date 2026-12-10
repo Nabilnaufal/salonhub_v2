@@ -112,5 +112,11 @@ class RatingReviewController extends GetxController {
     if (arguments['shopImage'] is String) {
       shopImage = arguments['shopImage'] as String;
     }
+    if (arguments['initialRating'] is int) {
+      final initialRating = arguments['initialRating'] as int;
+      if (initialRating >= 1 && initialRating <= 5) {
+        selectedRating.value = initialRating;
+      }
+    }
   }
 }

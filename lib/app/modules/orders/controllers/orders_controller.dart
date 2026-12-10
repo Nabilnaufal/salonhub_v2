@@ -444,7 +444,10 @@ class OrdersController extends GetxController {
     );
   }
 
-  Future<void> openRatingReview(BookingOrder order) async {
+  Future<void> openRatingReview(
+    BookingOrder order, {
+    int initialRating = 0,
+  }) async {
     await Get.toNamed(
       Routes.RATING_REVIEW,
       arguments: {
@@ -454,6 +457,7 @@ class OrdersController extends GetxController {
         'location': order.location,
         'rating': order.rating,
         'shopImage': order.shopImage,
+        'initialRating': initialRating,
       },
     );
     // Segarkan supaya bintang ulasan langsung muncul setelah kirim ulasan.
