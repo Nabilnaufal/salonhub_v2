@@ -1,8 +1,12 @@
+import 'dart:convert';
+
 import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'package:latlong2/latlong.dart';
 
 LatLng? _cached;
 Future<LatLng?>? _pending;
+String? _cachedRegion;
 
 /// Lokasi GPS pengguna. Null bila izin ditolak atau layanan lokasi mati.
 ///
@@ -41,4 +45,52 @@ Future<LatLng?> _locate() async {
     // GPS lambat/mati: peta tetap jalan tanpa titik pengguna.
     return null;
   }
+}
+
+/// Kecamatan dan kota dari posisi GPS saat ini, mis. "Medan Timur, Kota Medan".
+Future<String?> currentUserRegion() async {
+  if (_cachedRegion != null) return _cachedRegion;
+
+  final location = await currentUserLocation();
+  if (location == null) return null;
+
+  try {
+    final uri = Uri.parse(
+      'https://nominatim.openstreetmap.org/reverse?format=jsonv2'
+      '&lat=${location.latitude}&lon=${location.longitude}&accept-language=id',
+    );
+    final response = await http
+        .get(
+          uri,
+          headers: const {
+            'User-Agent': 'SalonHub/1.0 (support@salonhub.id)',
+            'Accept': 'application/json',
+          },
+        )
+        .timeout(const Duration(seconds: 8));
+    if (response.statusCode != 200) return null;
+
+    final address =
+        (jsonDecode(response.body) as Map)['address'] as Map? ?? const {};
+    return _cachedRegion = regionFromAddress(address);
+  } catch (_) {
+    return null;
+  }
+}
+
+/// Ambil kecamatan + kota dari `address` Nominatim.
+String? regionFromAddress(Map<dynamic, dynamic> address) {
+  final district =
+      address['city_district'] ??
+      address['suburb'] ??
+      address['village'] ??
+      address['municipality'];
+  final city = address['city'] ?? address['town'] ?? address['county'];
+
+  final parts = {
+    if (district is String && district.isNotEmpty) district,
+    if (city is String && city.isNotEmpty) city,
+  };
+  if (parts.isEmpty) return null;
+  return parts.join(', ');
 }

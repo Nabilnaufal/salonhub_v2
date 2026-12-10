@@ -121,25 +121,29 @@ class HomeView extends GetView<HomeController> {
       children: [
         const Icon(Icons.location_on, size: 20, color: AppColors.primary900),
         const SizedBox(width: 6),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Salonhub',
-              style: AppTextStyles.caption2.copyWith(
-                color: AppColors.coolGray500,
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Lokasi saat ini',
+                style: AppTextStyles.caption2.copyWith(
+                  color: AppColors.coolGray500,
+                ),
               ),
-            ),
-            Text(
-              controller.userName,
-              style: AppTextStyles.subHeadline3.copyWith(
-                color: AppColors.coolGray900,
-                fontWeight: FontWeight.w700,
+              Text(
+                controller.locationLabel.value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.subHeadline3.copyWith(
+                  color: AppColors.coolGray900,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-        const Spacer(),
+        const SizedBox(width: 8),
         ClipOval(child: AppPhoto(controller.avatarUrl, width: 38, height: 38)),
       ],
     );

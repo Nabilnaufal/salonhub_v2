@@ -5,6 +5,7 @@ import 'package:salonhub_v2/app/models/barber.dart';
 import 'package:salonhub_v2/app/routes/app_pages.dart';
 import 'package:salonhub_v2/app/services/auth_service.dart';
 import 'package:salonhub_v2/app/services/catalog_service.dart';
+import 'package:salonhub_v2/app/services/user_location.dart';
 import 'package:salonhub_v2/app/widgets/filter_bottom_sheet.dart';
 
 class HomeController extends GetxController {
@@ -18,14 +19,21 @@ class HomeController extends GetxController {
   final filters = Rxn<FilterOptions>();
   final searchQuery = ''.obs;
   final isLoading = false.obs;
+  final locationLabel = ''.obs;
 
-  String get userName => auth.profile.value?.fullName ?? 'Salonhubers';
   String? get avatarUrl => auth.profile.value?.avatarUrl;
 
   @override
   void onInit() {
     loadShops();
+    _loadRegion();
     super.onInit();
+  }
+
+  Future<void> _loadRegion() async {
+    locationLabel.value = 'Mencari lokasi...';
+    final region = await currentUserRegion();
+    locationLabel.value = region ?? 'Lokasi tidak tersedia';
   }
 
   Future<void> loadShops() async {
