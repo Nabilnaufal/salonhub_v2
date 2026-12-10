@@ -249,7 +249,7 @@ class OrdersController extends GetxController {
     final items = (row['booking_items'] as List? ?? [])
         .map((item) => item as Map)
         .toList();
-    final scheduled = DateTime.parse(row['scheduled_at'] as String);
+    final scheduled = DateTime.parse(row['scheduled_at'] as String).toLocal();
     final shopRating = (shop?['rating'] as num?)?.toStringAsFixed(1) ?? '0.0';
     final reviewCount = shop?['review_count'] ?? 0;
 
