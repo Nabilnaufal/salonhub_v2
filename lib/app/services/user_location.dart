@@ -78,6 +78,28 @@ Future<String?> currentUserRegion() async {
   }
 }
 
+/// Buka setelan yang diperlukan supaya lokasi bisa dipakai, atau minta izin
+/// ulang. Setelah pengguna kembali, Home memuat ulang lokasi otomatis.
+Future<void> requestLocationAccess() async {
+  try {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      await Geolocator.openLocationSettings();
+      return;
+    }
+
+    final permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      await Geolocator.requestPermission();
+    } else if (permission == LocationPermission.deniedForever) {
+      await Geolocator.openAppSettings();
+    } else {
+      await Geolocator.openLocationSettings();
+    }
+  } catch (_) {
+    // Perangkat tanpa setelan lokasi: abaikan.
+  }
+}
+
 /// Ambil kecamatan + kota dari `address` Nominatim.
 String? regionFromAddress(Map<dynamic, dynamic> address) {
   final district =

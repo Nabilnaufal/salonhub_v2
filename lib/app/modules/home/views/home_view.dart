@@ -117,30 +117,56 @@ class HomeView extends GetView<HomeController> {
   }
 
   Widget _buildHeader() {
+    final needsAction = controller.locationNeedsAction.value;
+
     return Row(
       children: [
-        const Icon(Icons.location_on, size: 20, color: AppColors.primary900),
-        const SizedBox(width: 6),
         Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Lokasi saat ini',
-                style: AppTextStyles.caption2.copyWith(
-                  color: AppColors.coolGray500,
+          child: InkWell(
+            onTap: needsAction ? controller.enableLocation : null,
+            borderRadius: BorderRadius.circular(8),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.location_on,
+                  size: 20,
+                  color: AppColors.primary900,
                 ),
-              ),
-              Text(
-                controller.locationLabel.value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.subHeadline3.copyWith(
-                  color: AppColors.coolGray900,
-                  fontWeight: FontWeight.w700,
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Lokasi saat ini',
+                        style: AppTextStyles.caption2.copyWith(
+                          color: AppColors.coolGray500,
+                        ),
+                      ),
+                      Text(
+                        needsAction
+                            ? 'Aktifkan lokasi'
+                            : controller.locationLabel.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.subHeadline3.copyWith(
+                          color: needsAction
+                              ? AppColors.primary900
+                              : AppColors.coolGray900,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-            ],
+                if (needsAction)
+                  const Icon(
+                    Icons.chevron_right,
+                    size: 20,
+                    color: AppColors.primary900,
+                  ),
+              ],
+            ),
           ),
         ),
         const SizedBox(width: 8),

@@ -18,22 +18,36 @@ class HomeMapCard extends StatefulWidget {
   State<HomeMapCard> createState() => _HomeMapCardState();
 }
 
-class _HomeMapCardState extends State<HomeMapCard> {
+class _HomeMapCardState extends State<HomeMapCard> with WidgetsBindingObserver {
   // Titik tengah awal dipakai sebelum izin lokasi diberikan.
   static const _fallback = LatLng(-7.7505, 110.3797);
 
   final _mapController = MapController();
   LatLng? _userLocation;
+  bool _mapReady = false;
 
   Future<void> _focusOnUser() async {
     final location = await currentUserLocation();
-    if (!mounted || location == null) return;
+    if (!mounted || location == null || !_mapReady) return;
     setState(() => _userLocation = location);
     _mapController.move(location, 14.5);
   }
 
   @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // GPS baru dinyalakan/diizinkan: peta ikut fokus ke lokasi pengguna.
+    if (state == AppLifecycleState.resumed) _focusOnUser();
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _mapController.dispose();
     super.dispose();
   }
@@ -58,7 +72,10 @@ class _HomeMapCardState extends State<HomeMapCard> {
             options: MapOptions(
               initialCenter: _fallback,
               initialZoom: 14.2,
-              onMapReady: _focusOnUser,
+              onMapReady: () {
+                _mapReady = true;
+                _focusOnUser();
+              },
               interactionOptions: const InteractionOptions(
                 flags: InteractiveFlag.all,
               ),

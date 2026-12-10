@@ -8,7 +8,7 @@ import 'package:salonhub_v2/app/services/catalog_service.dart';
 import 'package:salonhub_v2/app/services/user_location.dart';
 import 'package:salonhub_v2/app/widgets/filter_bottom_sheet.dart';
 
-class HomeController extends GetxController {
+class HomeController extends GetxController with WidgetsBindingObserver {
   final catalog = Get.find<CatalogService>();
   final auth = Get.find<AuthService>();
 
@@ -20,21 +20,39 @@ class HomeController extends GetxController {
   final searchQuery = ''.obs;
   final isLoading = false.obs;
   final locationLabel = ''.obs;
+  final locationNeedsAction = false.obs;
 
   String? get avatarUrl => auth.profile.value?.avatarUrl;
 
   @override
   void onInit() {
+    WidgetsBinding.instance.addObserver(this);
     loadShops();
     _loadRegion();
     super.onInit();
   }
 
-  Future<void> _loadRegion() async {
-    locationLabel.value = 'Mencari lokasi...';
-    final region = await currentUserRegion();
-    locationLabel.value = region ?? 'Lokasi tidak tersedia';
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Setelah pengguna mengaktifkan GPS/izin lalu kembali ke app, coba lagi.
+    if (state == AppLifecycleState.resumed) _loadRegion();
   }
+
+  Future<void> _loadRegion() async {
+    if (locationLabel.value.isEmpty) {
+      locationLabel.value = 'Mencari lokasi...';
+    }
+    final region = await currentUserRegion();
+    if (region == null) {
+      locationLabel.value = 'Lokasi tidak tersedia';
+      locationNeedsAction.value = true;
+      return;
+    }
+    locationLabel.value = region;
+    locationNeedsAction.value = false;
+  }
+
+  Future<void> enableLocation() => requestLocationAccess();
 
   Future<void> loadShops() async {
     isLoading.value = true;
@@ -126,6 +144,7 @@ class HomeController extends GetxController {
 
   @override
   void onClose() {
+    WidgetsBinding.instance.removeObserver(this);
     searchController.dispose();
     super.onClose();
   }
