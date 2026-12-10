@@ -20,12 +20,27 @@ class ShopDetail {
   final List<Map<String, dynamic>> reviews;
 }
 
+/// Cache singkat agar halaman yang dibuka ulang tidak menunggu jaringan.
+class _CacheEntry<T> {
+  _CacheEntry(this.value) : at = DateTime.now();
+
+  final T value;
+  final DateTime at;
+
+  bool get isFresh => DateTime.now().difference(at) < CatalogService._cacheTtl;
+}
+
 /// Data katalog publik: barbershop, layanan, barber, ulasan, booking.
 class CatalogService extends GetxService {
   SupabaseClient get _client => Supabase.instance.client;
 
+  static const _cacheTtl = Duration(minutes: 5);
+
   final shops = <Barber>[].obs;
   final isLoading = false.obs;
+
+  _CacheEntry<List<Barber>>? _shopsEntry;
+  final _shopDetails = <String, _CacheEntry<ShopDetail>>{};
 
   /// Nama layanan aktif per toko, untuk filter kategori.
   final serviceNamesByShop = <String, Set<String>>{};
@@ -35,6 +50,16 @@ class CatalogService extends GetxService {
     double? maxDistanceKm,
     String? serviceQuery,
   }) async {
+    final cached = _shopsEntry;
+    if (cached != null && cached.isFresh) {
+      return _applyShopFilters(
+        cached.value,
+        minRating,
+        maxDistanceKm,
+        serviceQuery,
+      );
+    }
+
     isLoading.value = true;
     try {
       final rows = await _client
@@ -58,33 +83,42 @@ class CatalogService extends GetxService {
       // Jarak dihitung dari posisi pengguna, bukan titik tetap.
       final origin = await currentUserLocation();
 
-      final result =
-          rows
-              .map(
-                (row) => Barber.fromShop(
-                  row.cast<String, dynamic>(),
-                  origin: origin,
-                ),
-              )
-              .where(
-                (shop) =>
-                    (minRating == null ||
-                        double.parse(shop.rating) >= minRating) &&
-                    (maxDistanceKm == null ||
-                        shop.distanceKm <= maxDistanceKm) &&
-                    (serviceQuery == null ||
-                        serviceQuery.isEmpty ||
-                        (serviceNamesByShop[shop.id] ?? const <String>{}).any(
-                          (name) => name.contains(serviceQuery.toLowerCase()),
-                        )),
-              )
-              .toList()
-            ..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
-      shops.assignAll(result);
-      return shops;
+      final all = rows
+          .map(
+            (row) =>
+                Barber.fromShop(row.cast<String, dynamic>(), origin: origin),
+          )
+          .toList();
+      _shopsEntry = _CacheEntry(all);
+      return _applyShopFilters(all, minRating, maxDistanceKm, serviceQuery);
     } finally {
       isLoading.value = false;
     }
+  }
+
+  List<Barber> _applyShopFilters(
+    List<Barber> all,
+    double? minRating,
+    double? maxDistanceKm,
+    String? serviceQuery,
+  ) {
+    final result =
+        all
+            .where(
+              (shop) =>
+                  (minRating == null ||
+                      double.parse(shop.rating) >= minRating) &&
+                  (maxDistanceKm == null || shop.distanceKm <= maxDistanceKm) &&
+                  (serviceQuery == null ||
+                      serviceQuery.isEmpty ||
+                      (serviceNamesByShop[shop.id] ?? const <String>{}).any(
+                        (name) => name.contains(serviceQuery.toLowerCase()),
+                      )),
+            )
+            .toList()
+          ..sort((a, b) => a.distanceKm.compareTo(b.distanceKm));
+    shops.assignAll(result);
+    return result;
   }
 
   /// Booking toko pada satu hari (WIB), dipakai tab Jadwal customer.
@@ -233,6 +267,11 @@ class CatalogService extends GetxService {
   }
 
   Future<ShopDetail> loadShop(String shopId) async {
+    final cached = _shopDetails[shopId];
+    if (cached != null && cached.isFresh) {
+      return cached.value;
+    }
+
     final results = await Future.wait([
       _client.from('shops').select().eq('id', shopId).single(),
       _client
@@ -275,7 +314,7 @@ class CatalogService extends GetxService {
       }
     }
 
-    return ShopDetail(
+    final detail = ShopDetail(
       shop: Map<String, dynamic>.from(results[0] as Map),
       hours: (results[1] as List)
           .map((row) => Map<String, dynamic>.from(row as Map))
@@ -288,6 +327,14 @@ class CatalogService extends GetxService {
           .toList(),
       reviews: reviews,
     );
+    _shopDetails[shopId] = _CacheEntry(detail);
+    return detail;
+  }
+
+  /// Buang cache katalog, misalnya setelah ulasan baru masuk.
+  void invalidateShop(String shopId) {
+    _shopDetails.remove(shopId);
+    _shopsEntry = null;
   }
 
   /// Koordinat toko untuk membuka peta.
@@ -452,6 +499,7 @@ class CatalogService extends GetxService {
       'rating': rating,
       'comment': comment,
     });
+    invalidateShop(shopId);
   }
 
   Future<void> deleteBooking(String bookingId) async {
