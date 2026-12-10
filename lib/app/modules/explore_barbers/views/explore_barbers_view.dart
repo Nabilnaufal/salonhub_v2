@@ -53,11 +53,22 @@ class ExploreBarbersView extends GetView<ExploreBarbersController> {
                       Padding(
                         padding: const EdgeInsets.only(top: 32),
                         child: Center(
-                          child: Text(
-                            controller.onlyFavorites.value
-                                ? 'Belum ada toko favorit.'
-                                : 'Barber tidak ditemukan.',
-                          ),
+                          child:
+                              controller.isLoading.value &&
+                                  controller.catalog.shops.isEmpty
+                              ? const CircularProgressIndicator()
+                              : controller.loadFailed.value
+                              ? TextButton(
+                                  onPressed: controller.load,
+                                  child: const Text(
+                                    'Gagal memuat data. Ketuk untuk coba lagi.',
+                                  ),
+                                )
+                              : Text(
+                                  controller.onlyFavorites.value
+                                      ? 'Belum ada toko favorit.'
+                                      : 'Barber tidak ditemukan.',
+                                ),
                         ),
                       ),
                   ],

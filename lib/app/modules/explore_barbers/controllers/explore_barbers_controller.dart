@@ -14,6 +14,7 @@ class ExploreBarbersController extends GetxController {
   final selectedCategory = 0.obs;
   final filters = Rxn<FilterOptions>();
   final isLoading = false.obs;
+  final loadFailed = false.obs;
   final onlyFavorites = false.obs;
   final favoriteIds = <String>{}.obs;
 
@@ -38,9 +39,12 @@ class ExploreBarbersController extends GetxController {
 
   Future<void> load() async {
     isLoading.value = true;
+    loadFailed.value = false;
     try {
       await catalog.loadShops();
       favoriteIds.assignAll(await catalog.favoriteShopIds());
+    } catch (_) {
+      loadFailed.value = true;
     } finally {
       isLoading.value = false;
     }
@@ -68,7 +72,8 @@ class ExploreBarbersController extends GetxController {
       }
       if (query.isEmpty) return true;
       return shop.name.toLowerCase().contains(query) ||
-          shop.description.toLowerCase().contains(query);
+          shop.description.toLowerCase().contains(query) ||
+          _hasService(shop.id, query);
     }).toList();
   }
 
