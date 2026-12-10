@@ -32,9 +32,15 @@ class OrdersView extends GetView<OrdersController> {
               child: SafeArea(
                 top: false,
                 child: Obx(
-                  () => SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
-                    child: _buildContent(context),
+                  () => AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    switchInCurve: Curves.easeOut,
+                    switchOutCurve: Curves.easeIn,
+                    child: SingleChildScrollView(
+                      key: ValueKey(controller.selectedTab.value),
+                      padding: const EdgeInsets.fromLTRB(16, 22, 16, 24),
+                      child: _buildContent(context),
+                    ),
                   ),
                 ),
               ),
@@ -523,12 +529,14 @@ class OrdersView extends GetView<OrdersController> {
         onTap: () => controller.selectTab(index),
         borderRadius: BorderRadius.circular(18),
         child: Center(
-          child: Text(
-            label,
+          child: AnimatedDefaultTextStyle(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOut,
             style: AppTextStyles.body3.copyWith(
               color: selected ? AppColors.blueGray900 : AppColors.blueGray500,
               fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
             ),
+            child: Text(label),
           ),
         ),
       ),
