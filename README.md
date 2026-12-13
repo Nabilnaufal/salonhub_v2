@@ -5,7 +5,7 @@
 <h1 align="center">SalonHub</h1>
 
 <p align="center">
-  Aplikasi mobile untuk menemukan barbershop, melihat barber di sekitar, dan mendapatkan rute menuju lokasi pilihan.
+  A mobile app for finding barbershops, seeing nearby barbers, and getting directions to the location you choose.
 </p>
 
 <p align="center">
@@ -22,23 +22,23 @@
   <img src="https://img.shields.io/badge/Icons-SVG-FF6F00?style=for-the-badge" alt="SVG icons">
 </p>
 
-## Tentang Project
+## About the Project
 
-SalonHub adalah project Flutter yang dibuat untuk mengeksplorasi pengalaman booking barbershop dengan tampilan modern dan alur yang sederhana. Saat ini fokus utama project adalah implementasi UI, navigasi, state management, map, dan prototype pencarian barber.
+SalonHub is a Flutter project built to explore the barbershop booking experience with a modern look and a simple flow. Right now the main focus is on the UI implementation, navigation, state management, the map, and a prototype barber search.
 
-Fitur backend dan logic bisnis masih dapat dikembangkan lebih lanjut.
+Backend features and business logic can still be developed further.
 
-## Fitur Utama
+## Key Features
 
-- Intro screen dan alur autentikasi: login, register, lupa password, dan OTP.
-- Home screen dengan promo, rekomendasi barbershop, serta preview map barber di sekitar.
-- Halaman **Cari Barber** dengan map interaktif berbasis OpenStreetMap.
-- Marker barbershop yang dapat dipilih dan berubah ke warna `primary900`.
-- Search bar yang dapat diketik dan daftar recent search.
-- Bottom sheet draggable untuk menampilkan lokasi serta rekomendasi barber.
-- Tombol lokasi pengguna dengan success toast berbahasa Indonesia.
-- Rute jalan dari lokasi pengguna menuju barbershop menggunakan OSRM.
-- Asset icon SVG dan font Plus Jakarta Sans untuk menjaga konsistensi visual.
+- Intro screen and authentication flow: login, register, forgot password, and OTP.
+- Home screen with promos, barbershop recommendations, and a preview map of nearby barbers.
+- A **Find Barber** page with an interactive map based on OpenStreetMap.
+- Barbershop markers that can be selected and change to the `primary900` color.
+- A search bar you can type into, plus a list of recent searches.
+- A draggable bottom sheet showing locations and barber recommendations.
+- A user location button with an Indonesian-language success toast.
+- A driving route from the user's location to the barbershop using OSRM.
+- SVG icon assets and the Plus Jakarta Sans font to keep the visuals consistent.
 
 ## Tech Stack
 
@@ -50,62 +50,62 @@ Fitur backend dan logic bisnis masih dapat dikembangkan lebih lanjut.
   <a href="https://www.openstreetmap.org/"><img src="https://img.shields.io/badge/OpenStreetMap-Tile%20Provider-7EBC6F?style=for-the-badge&logo=openstreetmap&logoColor=white" alt="OpenStreetMap"></a>
 </p>
 
-| Teknologi | Peran |
+| Technology | Role |
 | --- | --- |
-| Flutter | Framework aplikasi multiplatform |
-| Dart | Bahasa pemrograman |
-| GetX | State management, dependency injection, dan routing |
-| flutter_map | Menampilkan map dan polyline |
-| latlong2 | Representasi koordinat geografis |
-| flutter_svg | Rendering icon dan asset SVG |
-| OpenStreetMap | Sumber tile map |
-| OSRM | Menghasilkan rute jalan dari titik awal ke tujuan |
-| Plus Jakarta Sans | Font utama aplikasi |
+| Flutter | Multiplatform app framework |
+| Dart | Programming language |
+| GetX | State management, dependency injection, and routing |
+| flutter_map | Displays the map and polylines |
+| latlong2 | Geographic coordinate representation |
+| flutter_svg | Renders SVG icons and assets |
+| OpenStreetMap | Map tile source |
+| OSRM | Generates driving routes from start point to destination |
+| Plus Jakarta Sans | Main app font |
 
-## Package yang Digunakan
+## Packages Used
 
-| Package | Versi | Kegunaan |
+| Package | Version | Purpose |
 | --- | --- | --- |
-| [`get`](https://pub.dev/packages/get) | `^4.7.3` | GetX architecture, reactive state, binding, dan navigation |
-| [`introduction_screen`](https://pub.dev/packages/introduction_screen) | `^4.0.0` | Halaman intro/onboarding |
-| [`flutter_svg`](https://pub.dev/packages/flutter_svg) | `^2.3.0` | Menampilkan icon SVG dari asset desain |
-| [`flutter_map`](https://pub.dev/packages/flutter_map) | `^8.3.2` | Map, marker, dan polyline route |
-| [`latlong2`](https://pub.dev/packages/latlong2) | `^0.10.1` | Data latitude dan longitude |
-| [`cupertino_icons`](https://pub.dev/packages/cupertino_icons) | `^1.0.8` | Icon bergaya Cupertino |
+| [`get`](https://pub.dev/packages/get) | `^4.7.3` | GetX architecture, reactive state, bindings, and navigation |
+| [`introduction_screen`](https://pub.dev/packages/introduction_screen) | `^4.0.0` | Intro/onboarding page |
+| [`flutter_svg`](https://pub.dev/packages/flutter_svg) | `^2.3.0` | Renders SVG icons from design assets |
+| [`flutter_map`](https://pub.dev/packages/flutter_map) | `^8.3.2` | Map, markers, and route polyline |
+| [`latlong2`](https://pub.dev/packages/latlong2) | `^0.10.1` | Latitude and longitude data |
+| [`cupertino_icons`](https://pub.dev/packages/cupertino_icons) | `^1.0.8` | Cupertino-style icons |
 
-## Arsitektur GetX
+## GetX Architecture
 
-Struktur utama project mengikuti pola modular GetX:
+The project's main structure follows the modular GetX pattern:
 
 ```text
 lib/
 ├── app/
-│   ├── constant/       # Theme dan konstanta aplikasi
-│   ├── models/         # Model data
+│   ├── constant/       # App theme and constants
+│   ├── models/         # Data models
 │   ├── modules/        # Feature module: view, controller, binding
-│   ├── providers/      # Provider untuk komunikasi API
-│   ├── routes/         # App pages dan route name
-│   └── widgets/        # Widget reusable
-├── assets/             # Gambar dan icon SVG
-└── main.dart           # Entry point aplikasi
+│   ├── providers/      # Providers for API communication
+│   ├── routes/         # App pages and route names
+│   └── widgets/        # Reusable widgets
+├── assets/             # Images and SVG icons
+└── main.dart           # App entry point
 ```
 
-Provider API dipisahkan ke folder `lib/app/providers/`. Contoh provider routing:
+API providers are kept in the `lib/app/providers/` folder. Example routing provider:
 
 ```text
 lib/app/providers/routing_provider.dart
 ```
 
-Provider tersebut menggunakan `GetConnect` untuk meminta rute jalan dari OSRM, sedangkan controller hanya bertugas mengelola state dan memperbarui tampilan.
+This provider uses `GetConnect` to request driving routes from OSRM, while the controller is only responsible for managing state and updating the view.
 
-## Map dan Routing
+## Map and Routing
 
-Map menggunakan tile OpenStreetMap melalui `flutter_map`. Ketika marker barbershop dipilih, aplikasi meminta koordinat route ke OSRM melalui endpoint driving route, lalu menggambar hasil geometry jalan sebagai polyline berwarna `primary900`.
+The map uses OpenStreetMap tiles through `flutter_map`. When a barbershop marker is selected, the app requests route coordinates from OSRM through the driving route endpoint, then draws the resulting road geometry as a `primary900`-colored polyline.
 
-Alur sederhananya:
+The simple flow:
 
 ```text
-Lokasi pengguna
+User location
       │
       ▼
 RoutingProvider (GetConnect)
@@ -114,19 +114,19 @@ RoutingProvider (GetConnect)
 OSRM route API
       │
       ▼
-Polyline jalan pada flutter_map
+Road polyline on flutter_map
 ```
 
-> Catatan: OSRM dan OpenStreetMap yang digunakan saat ini merupakan layanan publik. Untuk production, sebaiknya siapkan backend/proxy sendiri dan perhatikan kebijakan penggunaan serta rate limit masing-masing layanan.
+> Note: the OSRM and OpenStreetMap services used here are public services. For production, you should set up your own backend/proxy and pay attention to each service's usage policy and rate limits.
 
-## Tools yang Digunakan
+## Tools Used
 
 <p align="center">
   <img src="https://upload.wikimedia.org/wikipedia/commons/4/4f/Neovim-logo.svg" alt="Neovim" width="150">
 </p>
 
 <p align="center">
-  <b>Dikembangkan dengan Neovim</b>
+  <b>Developed with Neovim</b>
 </p>
 
 <p align="center">
@@ -136,55 +136,55 @@ Polyline jalan pada flutter_map
   <a href="https://pub.dev/"><img src="https://img.shields.io/badge/Packages-pub.dev-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="pub.dev"></a>
 </p>
 
-| Tool | Fungsi |
+| Tool | Function |
 | --- | --- |
-| Neovim | Editor utama untuk development |
-| NvChad | Base konfigurasi Neovim |
+| Neovim | Main editor for development |
+| NvChad | Base Neovim configuration |
 | Git | Version control |
-| Flutter CLI | Menjalankan, menganalisis, dan build aplikasi |
-| pub.dev | Registry package Dart/Flutter |
+| Flutter CLI | Run, analyze, and build the app |
+| pub.dev | Dart/Flutter package registry |
 
-## Menjalankan Project
+## Running the Project
 
-Pastikan Flutter dan Dart sudah terpasang, kemudian jalankan:
+Make sure Flutter and Dart are installed, then run:
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-Untuk melihat device yang tersedia:
+To see the available devices:
 
 ```bash
 flutter devices
 ```
 
-Untuk validasi kode dan build debug Linux:
+To validate the code and build a Linux debug build:
 
 ```bash
 flutter analyze
 flutter build linux --debug
 ```
 
-## Catatan Asset
+## Asset Notes
 
-- Logo utama aplikasi berada di [`lib/assets/logo.png`](lib/assets/logo.png).
-- Icon UI berada di [`lib/assets/icons/`](lib/assets/icons/).
-- Font utama berada di `assets/fonts/PlusJakartaSans-Variable.ttf`.
-- Pastikan semua gambar, font, dan asset yang akan dipublikasikan memiliki lisensi atau izin penggunaan yang sesuai.
+- The main app logo is at [`lib/assets/logo.png`](lib/assets/logo.png).
+- UI icons are in [`lib/assets/icons/`](lib/assets/icons/).
+- The main font is at `assets/fonts/PlusJakartaSans-Variable.ttf`.
+- Make sure every image, font, and asset you plan to publish has an appropriate license or permission for use.
 
-## Status Pengembangan
+## Development Status
 
-Project ini masih berada pada tahap UI prototype. Beberapa bagian yang dapat dikembangkan berikutnya:
+This project is still in the UI prototype stage. Some areas that can be developed next:
 
-- Integrasi autentikasi dan API backend.
-- Data barber dan lokasi yang berasal dari server.
-- Penyimpanan recent search secara permanen.
-- Permission lokasi perangkat dan lokasi pengguna yang sebenarnya.
-- Booking, pembayaran, notifikasi, dan review barber.
+- Authentication and backend API integration.
+- Barber and location data served from a backend.
+- Permanent storage for recent searches.
+- Device location permission and the user's real location.
+- Booking, payments, notifications, and barber reviews.
 
 ---
 
 <p align="center">
-  Dibuat untuk eksplorasi aplikasi barbershop dengan Flutter dan GetX.
+  Made to explore a barbershop app with Flutter and GetX.
 </p>
